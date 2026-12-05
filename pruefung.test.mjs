@@ -19,7 +19,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { bauen, entwurfAus, PLATZHALTER, VERBOTEN_RECHT, pruefeRechtsseite, ohneKasten, ohneNotizen, pruefeMedien, ohneNypAbschnitt } from './bau.mjs';
+import { bauen, entwurfAus, PLATZHALTER, VERBOTEN_RECHT, pruefeRechtsseite, ohneKasten, ohneNotizen, pruefeMedien, ohneNypAbschnitt, FAVICON, FAVICON_DATEIEN, faviconSetzen } from './bau.mjs';
+
+const lies_bau = () => readFileSync(new URL('./bau.mjs', import.meta.url), 'utf8');
 
 const QUELLE = readFileSync(new URL('./opm.html', import.meta.url), 'utf8');
 const sichtbar = (html) => html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -31,12 +33,30 @@ const VORSCHAU = bauen(QUELLE, { entwurf: true });
 // Verkauf. Bitte den AGB-Link vorerst aus dem Fuß entfernen [...] Er kommt zurück, wenn die
 // Mitgliedschaft kostenpflichtig wird."
 
-test('Favicon: eingebettetes SVG, nur Mitternacht und OPM-Violett, kein externer Verweis', () => {
-  const icon = LIVE.match(/<link rel="icon" href="data:image\/svg\+xml,([^"]+)">/);
-  assert.ok(icon, 'Favicon im <head>');
-  const svg = decodeURIComponent(icon[1]);
-  assert.deepEqual([...new Set(svg.match(/#[0-9a-f]{6}/gi))].sort(), ['#0b0f16', '#9d4eff']);
-  assert.doesNotMatch(svg, /href=|src=|url\(/);
+// DG 05.12.2026: Favicon-Set aus dem OPM-Zeichen fuer /nyp/ UND die Startseite, "das bisherige ersetzen".
+test('Favicon: das Set (ICO, SVG, 16/32 PNG, Apple, Manifest) einmal im <head>, kein altes eingebettetes SVG', () => {
+  const kopf = LIVE.slice(0, LIVE.indexOf('</head>'));
+  assert.ok(kopf.includes(FAVICON), 'das Set steht im <head>');
+  assert.equal((LIVE.match(/rel="icon"/g) || []).length, 4);
+  assert.doesNotMatch(LIVE, /rel="icon" href="data:/);
+  for (const d of FAVICON_DATEIEN) assert.ok(existsSync(new URL(`./favicon/${d}`, import.meta.url)), d);
+  const svg = readFileSync(new URL('./favicon/favicon.svg', import.meta.url), 'utf8');
+  assert.deepEqual([...new Set(svg.match(/#[0-9a-f]{6}/gi))].sort(), ['#09090b', '#9d4eff', '#f2f1ee']);
+  assert.doesNotMatch(svg, /href=|src=|url\(|<text|font-family/, 'ME als Pfad, keine Schrift, kein Verweis');
+});
+
+test('Favicon-Dateien: Groessen stimmen, ICO mit 16/32/48, Manifest mit Name und Farben', () => {
+  const masse = (d) => { const b = readFileSync(new URL(`./favicon/${d}`, import.meta.url)); assert.equal(b.subarray(1, 4).toString(), 'PNG', d); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  for (const [d, g] of [['favicon-16x16.png', 16], ['favicon-32x32.png', 32], ['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512], ['icon-maskable-512.png', 512]]) assert.deepEqual(masse(d), [g, g], d);
+  const ico = readFileSync(new URL('./favicon/favicon.ico', import.meta.url));
+  assert.deepEqual([ico.readUInt16LE(2), ico.readUInt16LE(4)], [1, 3], 'ICO mit drei Bildern');
+  assert.deepEqual([0, 1, 2].map((i) => ico.readUInt8(6 + 16 * i)), [16, 32, 48]);
+  const m = JSON.parse(readFileSync(new URL('./favicon/site.webmanifest', import.meta.url), 'utf8'));
+  assert.equal(m.name, 'OPM · One Project Me');
+  assert.equal(m.theme_color, '#09090b');
+  assert.equal(m.background_color, '#09090b');
+  assert.deepEqual(m.icons.map((i) => [i.src, i.sizes, i.purpose || 'any']), [['/icon-192.png', '192x192', 'any'], ['/icon-512.png', '512x512', 'any'], ['/icon-maskable-512.png', '512x512', 'maskable']]);
+  assert.match(lies_bau(), /for \(const d of FAVICON_DATEIEN\) cpSync/);
 });
 
 
@@ -190,6 +210,7 @@ test('Fußlinks: Startseite und Rechtsseiten zeigen auf /impressum und /datensch
   }
   for (const html of [lies('impressum.html'), lies('datenschutz.html')]) {
     assert.doesNotMatch(html, /href="\/agb"|HIGHERPlan GmbH<span>|höheren Plan/);
-    assert.match(html, /<link rel="icon" href="data:image\/svg\+xml,/, 'Favicon wie auf der Startseite - keine 404 für /favicon.ico');
+    assert.match(faviconSetzen(html), /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg">/, 'Favicon-Set wie auf der Startseite');
+    assert.match(lies_bau(), /let recht = faviconSetzen\(/, 'der Bau setzt es auch auf den Rechtsseiten');
   }
 });

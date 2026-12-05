@@ -25,7 +25,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-  bauenNyp, pruefeNypDse, ohneNypAbschnitt, pruefeMedien, pruefeNypQuellen, NYP_PLATZHALTER, NYP_ENDPUNKT, NYP_BALD, VERBOTEN_RECHT,
+  bauenNyp, FAVICON, pruefeNypDse, ohneNypAbschnitt, pruefeMedien, pruefeNypQuellen, NYP_PLATZHALTER, NYP_ENDPUNKT, NYP_BALD, VERBOTEN_RECHT,
 } from './bau.mjs';
 import { entscheide, config } from './netlify/edge-functions/sprache.js';
 
@@ -151,12 +151,12 @@ test('Fußlinks: /impressum und /datenschutz, beide ausgeliefert - keine absolut
   for (const p of ['impressum', 'datenschutz']) assert.match(toml, new RegExp(`from = "/${p}"\\s*\\n\\s*to = "/${p}\\.html"`));
 });
 
-test('Favicon: das kleine OPM-Zeichen, aus dem eigenen medien/ (DG 05.12.2026)', () => {
-  assert.equal((OHNE.html.match(/rel="icon"/g) || []).length, 1);
-  assert.match(OHNE.html, /<link rel="icon" type="image\/png" href="\/medien\/opm-zeichen\.png">/);
-  const png = readFileSync(new URL('./medien/opm-zeichen.png', import.meta.url));
-  assert.equal(png.subarray(1, 4).toString(), 'PNG');
-  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [160, 160], 'quadratisch, klein');
+test('Favicon: dasselbe Set wie die Startseite, das alte 160-px-Favicon ist weg (DG 05.12.2026)', () => {
+  for (const html of [OHNE.html, MIT.html]) {
+    assert.ok(html.slice(0, html.indexOf('</head>')).includes(FAVICON));
+    assert.equal((html.match(/rel="icon"/g) || []).length, 4);
+    assert.doesNotMatch(html, /rel="icon"[^>]*opm-zeichen/);
+  }
 });
 
 test('Medien: jede Datei, die /nyp anfordert, liegt in medien/', () => {
@@ -292,4 +292,31 @@ test('/nyp ist nirgends verlinkt: nicht auf der Startseite, nicht auf /en/, kein
   for (const d of ['opm.html', 'en/opm.html']) assert.doesNotMatch(lies(d), /\/nyp/, d);
   assert.equal(existsSync(new URL('./sitemap.xml', import.meta.url)), false);
   assert.doesNotMatch(lies('bau.mjs'), /sitemap/i);
+});
+
+// --- DG 05.12.2026, Korrekturen in #16: Texte (exakt) und Kontrast ---------------------------------
+
+test('Texte: die fünf Ersetzungen stehen wortgleich, "dein Wort" kommt auf /nyp/ nicht mehr vor', () => {
+  for (const neu of [
+    '<meta name="description" content="Du weißt längst, was zu tun ist. Dir fehlt etwas, das dich dranbleiben lässt. 31 Tage Rahmen, der hält. New Year Promise by OPM, 01.–31. März 2027.">',
+    '<p class="hl">Dir fehlt nicht das Wissen. Dir fehlt etwas, das dich dranbleiben lässt, wenn die Lust weg ist. <b>Genau das bekommst du hier: 31 Tage, die halten.</b></p>',
+    'Kein Kurs. <span style="color:var(--soft)">Ein Rahmen, der dich hält.</span>',
+    '<p>Ein Mensch aus deinem Leben weiß davon und fragt am 31. März nach. Allein gibt man leise auf, so nicht.</p>',
+    'Damit es diesmal <span class="g">hält.</span>',
+  ]) assert.ok(MIT.html.includes(neu), neu);
+  for (const html of [QUELLE, MIT.html, OHNE.html]) assert.doesNotMatch(html, /dein\s+Wort/i);
+  for (const alt of ['Dir fehlt nur, was dich hält', 'Ein Versprechen.', 'Du gibst dein Wort', 'Halt dein']) assert.ok(!MIT.html.includes(alt), alt);
+});
+
+test('Kontrast: --faint #808087 (AA für Kleinschrift auf #09090b), .g bleibt bewusst dunkler', () => {
+  const kontrast = (a, b) => {
+    const L = (h) => { const [r, g, bl] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+    const [x, y] = [L(a), L(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+  };
+  assert.match(MIT.html, /--faint:#808087;/);
+  assert.ok(kontrast('#808087', '#09090b') >= 4.5, `faint ${kontrast('#808087', '#09090b').toFixed(2)}`);
+  const g = MIT.html.match(/\.g\{color:(#[0-9a-f]{6})\}/)[1];
+  assert.ok(kontrast(g, '#09090b') < kontrast('#808087', '#09090b'), '.g dunkler als --faint');
+  assert.ok(['#5c5c62', '#6e6e75'].includes(g), `.g ${g}: nur #5c5c62 oder (falls Lighthouse meckert) #6e6e75`);
 });

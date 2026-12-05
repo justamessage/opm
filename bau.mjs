@@ -131,11 +131,21 @@ export function ohneKasten(html, bald = SPRACHEN.de.bald) {
 }
 
 /**
- * Das Favicon der Vorgaengerfassung (von DG, opm-2.html, 19.09.2026):
- * eingebettetes SVG, keine fremde Anfrage. Die neue Vorlage bringt keines mit -
- * ohne dieses hier haette jede Seite einen 404 in der Konsole.
+ * Favicon-Set (DG 05.12.2026): fuer die ganze Domain - Startseite, /en/, /nyp/ und Rechtsseiten.
+ * 16/32 px vereinfacht (Kreis, Ring #9d4eff, "ME" Inter 700; 16 px auf das Pixelraster gesetzt),
+ * ab 48 px das echte OPM-Zeichen. Dateien in favicon/, ausgeliefert unter /. Erzeugt aus
+ * medien/opm-zeichen-gross.png und schriften/inter.woff2 (Erzeugung: favicon/LIESMICH.md).
  */
-export const FAVICON = '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 32 32\'%3E%3Crect x=\'2\' y=\'2\' width=\'28\' height=\'28\' fill=\'%230b0f16\'/%3E%3Crect x=\'3.5\' y=\'3.5\' width=\'25\' height=\'25\' fill=\'none\' stroke=\'%239d4eff\' stroke-width=\'2\'/%3E%3Crect x=\'12\' y=\'12\' width=\'8\' height=\'8\' fill=\'%239d4eff\'/%3E%3C/svg%3E">'
+export const FAVICON_ORDNER = 'favicon';
+export const FAVICON_DATEIEN = ['favicon.ico', 'favicon.svg', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest'];
+export const FAVICON = [
+  '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">',
+  '<link rel="icon" type="image/svg+xml" href="/favicon.svg">',
+  '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',
+  '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">',
+  '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+  '<link rel="manifest" href="/site.webmanifest">',
+].join('\n');
 
 /**
  * Zwei Stellen, an denen DGs Vorlage etwas offen laesst und der Bau sie schliesst.
@@ -217,8 +227,6 @@ export const NYP_PLATZHALTER = '__NYP_ENDPUNKT__';
 /** Die einzige Adresse, an die das Formular schicken darf: hp-anmeldung, Mandant opm-nyp. */
 export const NYP_ENDPUNKT = 'https://anmeldung.higherplan.workers.dev/anmeldung';
 export const NYP_BALD = 'Die Warteliste öffnet in Kürze.';
-/** Das kleine OPM-Zeichen als Favicon (DG 05.12.2026: "das Favicon braucht das Logo in klein"). */
-export const NYP_FAVICON = '<link rel="icon" type="image/png" href="/medien/opm-zeichen.png">';
 
 /** Der Abschnitt zur Warteliste in recht/datenschutz.html, zwischen zwei Marken. */
 export const NYP_DSE = /\n?<!--NYP-ANFANG[\s\S]*?<!--NYP-ENDE-->\n?/;
@@ -233,8 +241,7 @@ const NYP_VORSCHAU = /Vorschau:|Gemini|Vorschau-Platzhalter|In der Live-Version|
  */
 export function bauenNyp(quelle) {
   let html = quelle;
-  if (!html.includes('rel="icon"')) throw new Error('nyp: kein Favicon im <head>');
-  html = html.replace(/<link rel="icon"[^>]*>/, NYP_FAVICON);
+  html = faviconSetzen(html);
   const m = html.match(/<form id="f"[^>]*action="([^"]+)"/);
   if (!m) throw new Error('nyp: Formular #f ohne action - kein Bau');
   let mitFormular = true;
@@ -291,7 +298,14 @@ export function ohneNotizen(html, entwurf) {
 
 export function faviconEinsetzen(html) {
   if (html.includes('rel="icon"')) throw new Error('Die Vorlage bringt jetzt ein Favicon mit - diese Zeile gehoert weg');
-  return html.replace('</head>', `${FAVICON}\n</head>`);
+  return faviconSetzen(html);
+}
+
+/** Jedes mitgebrachte Favicon raus, das Set hinein (/nyp/ und Rechtsseiten bringen eines mit). */
+export function faviconSetzen(html) {
+  const ohne = html.replace(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>\n?/g, '');
+  if (!ohne.includes('</head>')) throw new Error('Favicon: kein </head> - kein Bau');
+  return ohne.replace('</head>', `${FAVICON}\n</head>`);
 }
 
 /** hreflang, Umschalter, Rechtshinweis (nur englisch) und ihr Stil - je Sprache. */
@@ -340,8 +354,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     mkdirSync(new URL('./dist/nyp/', import.meta.url), { recursive: true });
     writeFileSync(new URL('./dist/nyp/index.html', import.meta.url), nyp.html);
     for (const d of RECHTSSEITEN) {
-      let recht = pruefeRechtsseite(d, readFileSync(new URL(`./recht/${d}`, import.meta.url), 'utf8'))
-        .replace('</head>', `${hreflang(`/${d.replace('.html', '')}`, null)}\n</head>`);
+      let recht = faviconSetzen(pruefeRechtsseite(d, readFileSync(new URL(`./recht/${d}`, import.meta.url), 'utf8'))
+        .replace('</head>', `${hreflang(`/${d.replace('.html', '')}`, null)}\n</head>`));
       if (d === 'datenschutz.html') {
         if (mitFormular) recht = recht.replace('<h2>Hosting bei Netlify</h2>', `${WARTELISTE_DSE}<h2>Hosting bei Netlify</h2>`);
         if (!nyp.mitFormular) recht = ohneNypAbschnitt(recht);
@@ -352,6 +366,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     const medien = pruefeMedien(html + nyp.html, (d) => existsSync(new URL(`./${MEDIEN}/${d}`, import.meta.url)));
     pruefeNypQuellen(nyp.html, (d) => existsSync(new URL(`./${d}`, import.meta.url)));
+    for (const d of FAVICON_DATEIEN) cpSync(new URL(`./${FAVICON_ORDNER}/${d}`, import.meta.url), new URL(`./dist/${d}`, import.meta.url));
     for (const o of NYP_ORDNER) cpSync(new URL(`./${o}/`, import.meta.url), new URL(`./dist/${o}/`, import.meta.url), { recursive: true });
     if (medien.length) cpSync(new URL(`./${MEDIEN}/`, import.meta.url), new URL(`./dist/${MEDIEN}/`, import.meta.url), { recursive: true });
     console.log(`Gebaut: dist/index.html, dist/en/index.html, dist/nyp/index.html (/nyp ${nyp.mitFormular ? 'mit' : 'ohne'} Formular, CONTEXT=${process.env.CONTEXT || '-'}, ${entwurfAus(process.env) ? 'mit' : 'ohne'} Arbeitsnotizen, ${medien.length} Medien)`);
