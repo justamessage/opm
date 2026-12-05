@@ -19,7 +19,7 @@
  *   DG 05.12.2026 (Nachtrag): "das Favicon braucht das Logo in klein dann auf der Seite"
  *   DG 05.12.2026 abends, v6: "/nyp/ auf v6 aus dem Paket. /js/ und /schriften/ ausliefern, lange
  *       Cache-Dauer, keine externen Quellen. Lizenzhinweise im Repo ablegen." - Formular "Felder und
- *       Texte exakt aus v6 [...] Version 2026-12-05.2" - "noindex bleibt bis zum Go."
+ *       Texte exakt aus v6 [...] Version 2026-12-05.2" - "noindex bleibt bis zum Go." (Go DG 05.12.2026 abends: entfernt)
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -280,12 +280,13 @@ test('Fuß von /nyp: kein HIGHERPlan - gleiche Regel wie auf der Startseite (sei
   assert.equal(sichtbar(fuss), 'OPM · One Project Me Impressum Datenschutz');
 });
 
-test('/nyp bis auf Weiteres noindex: Meta-Tag im Kopf und X-Robots-Tag für /nyp und /nyp/*', () => {
-  assert.match(OHNE.html.slice(0, OHNE.html.indexOf('</head>')), /<meta name="robots" content="noindex, nofollow">/);
+// DG 05.12.2026 abends, Go: "noindex für /nyp/ entfernen (eigener kleiner PR) [...] prüfen, dass Meta-robots und
+// X-Robots-Tag weg sind." Positivkontrolle: dieselbe Suche findet den Kopf noch fuer /nyp/* nicht, aber /js/* weiter.
+test('/nyp ist indexierbar: kein Meta-robots im Kopf, kein X-Robots-Tag in netlify.toml', () => {
+  for (const html of [OHNE.html, MIT.html]) assert.doesNotMatch(html, /<meta name="robots"/i);
   const toml = lies('netlify.toml');
-  for (const pfad of ['/nyp', '/nyp/*']) {
-    assert.match(toml, new RegExp(`\\[\\[headers\\]\\]\\s*\\n\\s*for = "${pfad.replace('*', '\\*')}"\\s*\\n\\s*\\[headers\\.values\\]\\s*\\n\\s*X-Robots-Tag = "noindex, nofollow"`), pfad);
-  }
+  assert.doesNotMatch(toml, /X-Robots-Tag/i);
+  assert.match(toml, /for = "\/js\/\*"/, 'Positivkontrolle: die Kopfregeln selbst werden gelesen');
 });
 
 test('/nyp ist nirgends verlinkt: nicht auf der Startseite, nicht auf /en/, keine Sitemap', () => {
