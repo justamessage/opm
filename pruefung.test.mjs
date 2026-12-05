@@ -271,3 +271,14 @@ test('Favicon: rund, aussen 100 % transparent (16/32/48/192/512); 180 und maskab
   assert.match(svg, /<image [^>]*clip-path="url\(#k\)"/);
   assert.doesNotMatch(svg, /<rect/, 'kein Quadrat');
 });
+
+// DG 05.12.2026 abends: Logo in den NYP-Mails "geladen von oneproject.me (transparent, Retina 128 px Datei)".
+// hp-anmeldung (konfig/shops.json, opm-nyp.logo) verweist auf genau diese Adresse - Datei nicht umbenennen.
+test('Mail-Logo: medien/opm-zeichen-mail-128.png, 128 x 128, RGBA, Ecke transparent, wird ausgeliefert', () => {
+  const png = readFileSync(new URL('./medien/opm-zeichen-mail-128.png', import.meta.url));
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [128, 128]);
+  assert.equal(png.readUInt8(25), 6, 'RGBA');
+  assert.equal(ecke('../medien/opm-zeichen-mail-128.png').px[3], 0, 'Ecke transparent');
+  assert.match(lies_bau(), /MEDIEN = 'medien'/, 'medien/ wird nach dist/medien kopiert');
+});
