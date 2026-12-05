@@ -1,0 +1,231 @@
+/**
+ * NEW YEAR PROMISE by OPM unter /nyp, Auftrag DG 05.12.2026:
+ *
+ *   "Wartelisten-Seite live bringen" - "in unsere bestehende OPM Seite als /nyp bauen"
+ *   2. "Wartelisten-Formular (Dialog #modal, Formular #f) an hp-anmeldung anbinden (Double-Opt-In,
+ *       Brevo) [...] Felder: E-Mail (Pflicht), Satz (optional, max 140 Zeichen) [...] Einwilligungstext
+ *       unter dem Feld [...] eigene Einwilligungsversion - Erfolgs- und Fehlermeldung im Dialog, keine
+ *       Weiterleitung - Den Demo-Hinweis "Vorschau: Es werden keine Daten gesendet ..." und die
+ *       Demo-Logik im Submit-Handler entfernen"
+ *   3. Datenschutzerklaerung: Warteliste inkl. des optionalen Satzes (Zweck, Rechtsgrundlage
+ *      Einwilligung, Brevo als Auftragsverarbeiter, Loeschung bei Abmeldung).
+ *   4. "Die Zeile "Hier kommt der Kampagnenfilm aus Gemini (Vorschau-Platzhalter)." entfernen. Den
+ *       Play-Button ausblenden, solange kein Video hinterlegt ist."
+ *   5. "Footer-Links auf die echten Pfade im Repo (/recht/impressum, /recht/datenschutz) pruefen und
+ *       anpassen." - ausgeliefert werden sie unter /impressum und /datenschutz (netlify.toml).
+ *   6. "Die Sprachweiche (netlify/edge-functions/sprache.js) darf /new-year-promise/ nicht auf /en/
+ *       umleiten." - die Seite liegt jetzt unter /nyp.
+ *   7. "Tests laufen lassen (inkl. Klammer-Balance-Test)"
+ *   DG 05.12.2026 (Nachtrag): "das Favicon braucht das Logo in klein dann auf der Seite"
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import {
+  bauenNyp, pruefeNypDse, ohneNypAbschnitt, pruefeMedien, NYP_PLATZHALTER, NYP_ENDPUNKT, NYP_BALD, VERBOTEN_RECHT,
+} from './bau.mjs';
+import { entscheide, config } from './netlify/edge-functions/sprache.js';
+
+const lies = (d) => readFileSync(new URL(`./${d}`, import.meta.url), 'utf8');
+const QUELLE = lies('nyp/index.html');
+const DSE = lies('recht/datenschutz.html');
+const OHNE = bauenNyp(QUELLE);
+const MIT = bauenNyp(QUELLE.replace(`action="${NYP_PLATZHALTER}"`, `action="${NYP_ENDPUNKT}"`));
+const sichtbar = (html) => html.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+// Wortgleich mit hp-anmeldung, konfig/shops.json, Mandant opm-nyp (Regel 3 dort: zwei Werte, ein
+// Abgleich). Zur Laufzeit weist der Worker jede Abweichung mit 409 ab.
+const VERSION = '2026-12-05.1';
+const TEXT = 'Ja, trag mich auf die Warteliste für NEW YEAR PROMISE by OPM. Ich bekomme eine Mail, sobald die Anmeldung öffnet, und die Informationen zur Teilnahme. Schreibe ich meinen Satz dazu, wird er mit meiner Adresse gespeichert. Abmeldung jederzeit über den Link in jeder Mail.';
+
+// --- Bau ------------------------------------------------------------------------------------
+
+test('Bau: /nyp landet in dist/nyp/index.html, zusammen mit Startseite und Rechtsseiten', () => {
+  const bau = lies('bau.mjs');
+  assert.match(bau, /writeFileSync\(new URL\('\.\/dist\/nyp\/index\.html'/);
+  assert.match(bau, /pruefeMedien\(html \+ nyp\.html/, 'Medien von /nyp werden mitgeprüft und mitkopiert');
+});
+
+test('Formular mit Platzhalter geht nie live: es weicht einer Zeile, kein <form>, kein Feld', () => {
+  assert.ok(QUELLE.includes(`action="${NYP_PLATZHALTER}"`), 'Positivkontrolle: die Quelle trägt den Platzhalter');
+  assert.equal(OHNE.mitFormular, false);
+  assert.doesNotMatch(OHNE.html, /<form\b|<input\b[^>]*type="email"|<textarea\b/);
+  assert.ok(OHNE.html.includes(`<p class="bald">${NYP_BALD}</p>`));
+  assert.ok(!OHNE.html.includes(NYP_PLATZHALTER));
+  assert.match(OHNE.html, /<dialog id="modal">[\s\S]*<p class="bald">[\s\S]*<\/dialog>/, 'die Zeile steht im Dialog');
+});
+
+test('Formular schickt nur an hp-anmeldung - jede andere Adresse bricht den Bau', () => {
+  assert.equal(MIT.mitFormular, true);
+  assert.throws(() => bauenNyp(QUELLE.replace(`action="${NYP_PLATZHALTER}"`, 'action="https://example.com/x"')), /erlaubt ist nur/);
+  assert.equal(NYP_ENDPUNKT, 'https://anmeldung.higherplan.workers.dev/anmeldung');
+});
+
+test('Felder: E-Mail Pflicht, Satz optional mit höchstens 140 Zeichen', () => {
+  const form = MIT.html.match(/<form id="f"[\s\S]*?<\/form>/)[0];
+  assert.match(form, /<input id="mail" name="email" type="email" required/);
+  const satz = form.match(/<textarea[^>]*>/)[0];
+  assert.match(satz, /name="satz"/);
+  assert.match(satz, /maxlength="140"/);
+  assert.doesNotMatch(satz, /required/, 'der Satz ist freiwillig');
+});
+
+test('Einwilligung: eigene Checkbox, nicht vorausgewählt, Text unter dem Feld, wortgleich mit hp-anmeldung samt Version', () => {
+  const form = MIT.html.match(/<form id="f"[\s\S]*?<\/form>/)[0];
+  const box = form.match(/<input type="checkbox" id="ok"[^>]*>/)[0];
+  assert.match(box, /required/);
+  assert.doesNotMatch(box, /checked/);
+  assert.equal(form.match(/<label for="ok" id="ok-text">([^<]+)<\/label>/)[1], TEXT);
+  assert.match(form, new RegExp(`data-version="${VERSION}"`));
+  assert.ok(form.indexOf('name="satz"') < form.indexOf('id="ok"'), 'unter den Feldern, vor dem Knopf');
+  assert.ok(form.indexOf('id="ok"') < form.indexOf('type="submit"'));
+  assert.match(form, /<a href="\/datenschutz#nyp">Datenschutzerklärung<\/a>/);
+  assert.match(form, /name="hp_bitte_leer"/, 'Honigtopf wie bei den anderen Anmeldungen');
+});
+
+test('Abschicken: JSON an den Worker, Mandant opm-nyp, Erfolg nur bei ok vom Worker, Meldungen im Dialog, keine Weiterleitung', () => {
+  const js = MIT.html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.match(js, /shop:'opm-nyp'/);
+  assert.match(js, /einwilligung_warteliste:el\.einwilligung\.checked/);
+  assert.match(js, /einwilligung_warteliste_version:f\.getAttribute\('data-version'\)/);
+  assert.match(js, /einwilligung_warteliste_text:document\.getElementById\('ok-text'\)\.textContent/);
+  assert.match(js, /satz:el\.satz\.value/);
+  assert.match(js, /if\(r\.ok&&d\.ok\)/, 'Erfolg hängt an der Antwort des Empfängers');
+  assert.match(js, /fehler\(/);
+  assert.doesNotMatch(js, /location\.(href|assign|replace)|window\.open/, 'keine Weiterleitung');
+  assert.match(js, /if\(f\)\{/, 'ohne Formular (Platzhalter) läuft das Skript weiter');
+});
+
+test('Vorschau-Reste sind weg: kein Demo-Hinweis, keine Demo-Logik, keine Gemini-Zeile', () => {
+  for (const html of [QUELLE, OHNE.html, MIT.html]) {
+    assert.doesNotMatch(html, /Vorschau:|keine Daten gesendet|In der Live-Version|Gemini|Vorschau-Platzhalter|id="demo"/);
+  }
+  assert.throws(() => bauenNyp(QUELLE.replace('</main>', '<p>Vorschau: Test</p></main>')), /Vorschau-Rest/);
+});
+
+test('Film-Platzhalter bleibt Standbild, Play-Knopf nur mit hinterlegtem Video', () => {
+  assert.match(OHNE.html, /<div class="filmslot rv" role="img"/);
+  assert.doesNotMatch(OHNE.html, /class="filmslot[^"]*"[^>]*data-video/, 'noch kein Video hinterlegt');
+  assert.match(OHNE.html, /\.filmslot:not\(\[data-video\]\) \.play\{display:none\}/);
+  assert.match(OHNE.html, /<span class="play" aria-hidden="true"><\/span>/);
+});
+
+test('Fußlinks: /impressum und /datenschutz, beide ausgeliefert - keine absolute Adresse, kein /recht/', () => {
+  const fuss = OHNE.html.slice(OHNE.html.indexOf('<footer>'), OHNE.html.indexOf('</footer>'));
+  assert.deepEqual([...fuss.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/impressum', '/datenschutz']);
+  const toml = lies('netlify.toml');
+  for (const p of ['impressum', 'datenschutz']) assert.match(toml, new RegExp(`from = "/${p}"\\s*\\n\\s*to = "/${p}\\.html"`));
+});
+
+test('Favicon: das kleine OPM-Zeichen, aus dem eigenen medien/ (DG 05.12.2026)', () => {
+  assert.equal((OHNE.html.match(/rel="icon"/g) || []).length, 1);
+  assert.match(OHNE.html, /<link rel="icon" type="image\/png" href="\/medien\/opm-zeichen\.png">/);
+  const png = readFileSync(new URL('./medien/opm-zeichen.png', import.meta.url));
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [160, 160], 'quadratisch, klein');
+});
+
+test('Medien: jede Datei, die /nyp anfordert, liegt in medien/', () => {
+  const gefordert = pruefeMedien(OHNE.html, (d) => existsSync(new URL(`./medien/${d}`, import.meta.url)));
+  assert.deepEqual([...gefordert].sort(), ['kopf.jpg', 'kopf.mp4', 'kopf.webm', 'opm-zeichen-gross.png', 'opm-zeichen.png']);
+});
+
+test('Keine fremden Schriften, Bilder oder Skripte - die einzige fremde Adresse ist der Anmelde-Endpunkt', () => {
+  for (const html of [OHNE.html, MIT.html]) {
+    assert.doesNotMatch(html, /<(link|script|img|iframe|video|source|track)\b[^>]*(src|href|poster)="(https?:)?\/\//i);
+    assert.doesNotMatch(html, /url\((["']?)(https?:)?\/\//i);
+    assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic|@import|@font-face/);
+  }
+  const fremd = [...MIT.html.matchAll(/https?:\/\/[^"'\s)]+/g)].map((m) => m[0]);
+  assert.deepEqual([...new Set(fremd)], [NYP_ENDPUNKT]);
+});
+
+test('Sprachweiche leitet /nyp nie um - auch nicht bei englischem Browser ohne Cookie', () => {
+  const kopf = { 'accept-language': 'en-US,en;q=0.9', 'user-agent': 'Mozilla/5.0' };
+  assert.notEqual(entscheide(new Request('https://oneproject.me/', { headers: kopf })), null, 'Positivkontrolle: / wird umgeleitet');
+  for (const pfad of ['/nyp', '/nyp/', '/nyp/index.html']) {
+    assert.equal(entscheide(new Request(`https://oneproject.me${pfad}`, { headers: kopf })), null, pfad);
+  }
+  assert.ok(!config.path.some((p) => p.startsWith('/nyp')), 'die Funktion läuft auf /nyp gar nicht');
+});
+
+// --- Klammer-Balance ------------------------------------------------------------------------
+
+/** Prüft {} () [] in CSS bzw. JS - Zeichenketten und Kommentare zählen nicht mit. */
+function klammerFehler(code) {
+  const ohne = code
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:\\])\/\/[^\n]*/g, '$1')
+    .replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/g, '""')
+    .replace(/\/(?:\\.|[^/\\\n])+\/[gimsuy]*(?=[.,;)\s])/g, '""');
+  const paar = { ')': '(', ']': '[', '}': '{' };
+  const stapel = [];
+  for (const [i, z] of [...ohne].entries()) {
+    if ('([{'.includes(z)) stapel.push(z);
+    else if (z in paar && stapel.pop() !== paar[z]) return `Stelle ${i}: "${z}" ohne Gegenstück`;
+  }
+  return stapel.length ? `offen: ${stapel.join('')}` : null;
+}
+
+test('Klammer-Balance: CSS und Skript von /nyp, mit und ohne Formular', () => {
+  assert.ok(klammerFehler('a{b:c(d)'), 'Positivkontrolle: offene Klammer');
+  assert.ok(klammerFehler('f(a]);'), 'Positivkontrolle: falsches Gegenstück');
+  assert.equal(klammerFehler("x('(' + \"[\")"), null, 'Klammern in Zeichenketten zählen nicht');
+  for (const [name, html] of [['ohne', OHNE.html], ['mit', MIT.html], ['Quelle', QUELLE]]) {
+    for (const [art, re] of [['style', /<style>([\s\S]*?)<\/style>/g], ['script', /<script>([\s\S]*?)<\/script>/g]]) {
+      const teile = [...html.matchAll(re)].map((m) => m[1]);
+      assert.ok(teile.length, `${name}: kein <${art}>`);
+      for (const t of teile) assert.equal(klammerFehler(t), null, `${name} <${art}>`);
+    }
+  }
+});
+
+test('Tag-Balance: div, section, form, dialog, details öffnen und schließen gleich oft', () => {
+  for (const [name, html] of [['ohne', OHNE.html], ['mit', MIT.html]]) {
+    for (const t of ['div', 'section', 'form', 'dialog', 'details', 'main', 'footer', 'header']) {
+      const auf = (html.match(new RegExp(`<${t}\\b`, 'g')) || []).length;
+      const zu = (html.match(new RegExp(`</${t}>`, 'g')) || []).length;
+      assert.equal(auf, zu, `${name}: <${t}> ${auf}x auf, ${zu}x zu`);
+    }
+  }
+});
+
+test('Skript lässt sich parsen (mit und ohne Formular)', () => {
+  for (const html of [OHNE.html, MIT.html]) {
+    const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    assert.doesNotThrow(() => new Function(js));
+  }
+});
+
+// --- Datenschutzerklärung -------------------------------------------------------------------
+
+test('Datenschutz #nyp: Zweck, Einwilligung, Satz, Double-Opt-In, Cloudflare und Brevo als Auftragsverarbeiter, Widerruf, Löschung', () => {
+  const t = sichtbar(DSE.match(/<!--NYP-ANFANG[\s\S]*?<!--NYP-ENDE-->/)[0].replace(/<!--[\s\S]*?-->/g, ''));
+  for (const satz of [
+    'Warteliste NEW YEAR PROMISE',
+    'Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).',
+    'höchstens 140 Zeichen',
+    'Der Satz ist freiwillig',
+    'Double-Opt-In-Verfahren',
+    'Deinen Satz speichern wir bei uns höchstens 7 Tage.',
+    'Brevo GmbH, Köpenicker Str. 126, 10179 Berlin',
+    'Cloudflare, Inc.',
+    'Auftragsverarbeitung nach Art. 28 DSGVO',
+    'EU-US Data Privacy Framework',
+    '(Art. 7 Abs. 3 DSGVO)',
+    'dann löschen wir auch den Kontakt bei Brevo samt deinem Satz',
+    'drei Jahre',
+  ]) assert.ok(t.includes(satz), satz);
+  assert.doesNotMatch(t, /Sendinblue/, 'Brevo heißt seit der Umfirmierung Brevo GmbH');
+  assert.doesNotMatch(DSE, VERBOTEN_RECHT);
+});
+
+test('Datenschutz #nyp steht genau dann in der ausgelieferten Erklärung, wenn das Formular live ist', () => {
+  assert.throws(() => pruefeNypDse(DSE, false), /nicht live/);
+  assert.doesNotThrow(() => pruefeNypDse(DSE, true));
+  assert.throws(() => pruefeNypDse(ohneNypAbschnitt(DSE), true), /fehlt/);
+  assert.doesNotThrow(() => pruefeNypDse(ohneNypAbschnitt(DSE), false));
+  assert.match(lies('bau.mjs'), /if \(!nyp\.mitFormular\) recht = ohneNypAbschnitt\(recht\);/);
+  // Die Fristen in der Erklärung sind die von hp-anmeldung (opm-nyp): Link 7 + unbestätigt 7 Tage, Satz 7 Tage.
+  assert.match(DSE, /spätestens 15 Tage nach der Eingabe/);
+});

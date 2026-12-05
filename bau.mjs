@@ -192,7 +192,9 @@ export function pruefeDseZumFormular(roh, mitFormular) {
   // Ohne Kommentare: dort steht dokumentiert, was NICHT auf der Seite passiert
   // ("gestrichen, was diese Seite nicht tut: Warteliste, Brevo ..."). Das ist
   // das Gegenteil einer falschen Zusage und darf den Riegel nicht ausloesen.
-  const html = roh.replace(/<!--[\s\S]*?-->/g, '');
+  // Ohne den Abschnitt zu /nyp: der gehoert zur Warteliste NEW YEAR PROMISE,
+  // nicht zur Startseite, und hat seinen eigenen Riegel (pruefeNypDse).
+  const html = ohneNypAbschnitt(roh).replace(/<!--[\s\S]*?-->/g, '');
   if (!mitFormular) {
     if (!html.includes('hat kein Formular')) throw new Error('datenschutz.html: ohne Formular muss der Satz "hat kein Formular" dastehen');
     if (/Brevo|Cloudflare|Double-Opt-In/.test(html)) throw new Error('datenschutz.html: beschreibt eine Warteliste, die es nicht gibt');
@@ -202,6 +204,64 @@ export function pruefeDseZumFormular(roh, mitFormular) {
   const fehlt = [['Brevo', /Brevo/], ['Cloudflare', /Cloudflare/], ['Double-Opt-In', /Double-Opt-In/], ['Einwilligung', /Art\. 6 Abs\. 1 lit\. a/]]
     .filter(([, m]) => !m.test(html)).map(([n]) => n);
   if (fehlt.length) throw new Error(`datenschutz.html: das Formular geht live, es fehlen aber: ${fehlt.join(', ')} - kein Bau`);
+}
+
+// ---------------------------------------------------------------------------
+// NEW YEAR PROMISE by OPM unter /nyp (Auftrag DG 05.12.2026)
+// ---------------------------------------------------------------------------
+
+/** DGs Seite (nyp/index.html) -> dist/nyp/index.html. */
+export const NYP_QUELLE = 'nyp/index.html';
+/** Solange das Formular diese Adresse traegt, geht es nicht live (wie die Startseite). */
+export const NYP_PLATZHALTER = '__NYP_ENDPUNKT__';
+/** Die einzige Adresse, an die das Formular schicken darf: hp-anmeldung, Mandant opm-nyp. */
+export const NYP_ENDPUNKT = 'https://anmeldung.higherplan.workers.dev/anmeldung';
+export const NYP_BALD = 'Die Warteliste öffnet in Kürze.';
+/** Das kleine OPM-Zeichen als Favicon (DG 05.12.2026: "das Favicon braucht das Logo in klein"). */
+export const NYP_FAVICON = '<link rel="icon" type="image/png" href="/medien/opm-zeichen.png">';
+
+/** Der Abschnitt zur Warteliste in recht/datenschutz.html, zwischen zwei Marken. */
+export const NYP_DSE = /\n?<!--NYP-ANFANG[\s\S]*?<!--NYP-ENDE-->\n?/;
+export const ohneNypAbschnitt = (html) => html.replace(NYP_DSE, '\n');
+
+/** Was aus der Vorschau nie live gehen darf (Auftrag DG 05.12.2026, Punkte 2 und 4). */
+const NYP_VORSCHAU = /Vorschau:|Gemini|Vorschau-Platzhalter|In der Live-Version|keine Daten gesendet/;
+
+/**
+ * Baut /nyp. Mit Platzhalter-Adresse weicht das Formular einer Zeile; mit jeder
+ * anderen Adresse als NYP_ENDPUNKT bricht der Bau ab.
+ */
+export function bauenNyp(quelle) {
+  let html = quelle;
+  if (!html.includes('rel="icon"')) throw new Error('nyp: kein Favicon im <head>');
+  html = html.replace(/<link rel="icon"[^>]*>/, NYP_FAVICON);
+  const m = html.match(/<form id="f"[^>]*action="([^"]+)"/);
+  if (!m) throw new Error('nyp: Formular #f ohne action - kein Bau');
+  let mitFormular = true;
+  if (m[1] === NYP_PLATZHALTER) {
+    const vorher = html;
+    html = html.replace(/<form id="f"[\s\S]*?<\/form>/, `<p class="bald">${NYP_BALD}</p>`);
+    if (html === vorher) throw new Error('nyp: Formular mit Platzhalter nicht ersetzt - kein Bau');
+    mitFormular = false;
+  } else if (m[1] !== NYP_ENDPUNKT) {
+    throw new Error(`nyp: das Formular schickt an ${m[1]} - erlaubt ist nur ${NYP_ENDPUNKT}`);
+  }
+  if (html.includes(NYP_PLATZHALTER)) throw new Error('nyp: Platzhalter-Adresse im Ergebnis - kein Bau');
+  const v = html.match(NYP_VORSCHAU);
+  if (v) throw new Error(`nyp: Vorschau-Rest "${v[0]}" - kein Bau`);
+  return { html, mitFormular };
+}
+
+/** Der Abschnitt #nyp steht in der Erklaerung genau dann, wenn das Formular live ist. */
+export function pruefeNypDse(html, mitFormular) {
+  const da = /<h2 id="nyp">/.test(html);
+  if (mitFormular && !da) throw new Error('datenschutz.html: /nyp nimmt Anmeldungen an, der Abschnitt #nyp fehlt - kein Bau');
+  if (!mitFormular && da) throw new Error('datenschutz.html: Abschnitt #nyp beschreibt ein Formular, das nicht live ist - kein Bau');
+  if (mitFormular) {
+    const fehlt = [['Brevo', /Brevo GmbH/], ['Cloudflare', /Cloudflare/], ['Double-Opt-In', /Double-Opt-In/], ['Einwilligung', /Art\. 6 Abs\. 1 lit\. a/], ['Satz', /140 Zeichen/], ['Widerruf', /Art\. 7 Abs\. 3/]]
+      .filter(([, r]) => !r.test(html)).map(([n]) => n);
+    if (fehlt.length) throw new Error(`datenschutz.html: Abschnitt #nyp ohne ${fehlt.join(', ')} - kein Bau`);
+  }
 }
 
 /**
@@ -260,18 +320,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // Das Formular geht in beiden Sprachen gemeinsam live oder gar nicht.
     if (html.includes('<p class="bald">') !== htmlEn.includes('<p class="bald">')) throw new Error('Warteliste: deutsch und englisch verschieden - kein Bau');
     const mitFormular = !html.includes('<p class="bald">');
+    const nyp = bauenNyp(readFileSync(new URL(`./${NYP_QUELLE}`, import.meta.url), 'utf8'));
+    mkdirSync(new URL('./dist/nyp/', import.meta.url), { recursive: true });
+    writeFileSync(new URL('./dist/nyp/index.html', import.meta.url), nyp.html);
     for (const d of RECHTSSEITEN) {
       let recht = pruefeRechtsseite(d, readFileSync(new URL(`./recht/${d}`, import.meta.url), 'utf8'))
         .replace('</head>', `${hreflang(`/${d.replace('.html', '')}`, null)}\n</head>`);
       if (d === 'datenschutz.html') {
         if (mitFormular) recht = recht.replace('<h2>Hosting bei Netlify</h2>', `${WARTELISTE_DSE}<h2>Hosting bei Netlify</h2>`);
+        if (!nyp.mitFormular) recht = ohneNypAbschnitt(recht);
         pruefeDseZumFormular(recht, mitFormular);
+        pruefeNypDse(recht, nyp.mitFormular);
       }
       writeFileSync(new URL(`./dist/${d}`, import.meta.url), recht);
     }
-    const medien = pruefeMedien(html, (d) => existsSync(new URL(`./${MEDIEN}/${d}`, import.meta.url)));
+    const medien = pruefeMedien(html + nyp.html, (d) => existsSync(new URL(`./${MEDIEN}/${d}`, import.meta.url)));
     if (medien.length) cpSync(new URL(`./${MEDIEN}/`, import.meta.url), new URL(`./dist/${MEDIEN}/`, import.meta.url), { recursive: true });
-    console.log(`Gebaut: dist/index.html, dist/en/index.html (CONTEXT=${process.env.CONTEXT || '-'}, ${entwurfAus(process.env) ? 'mit' : 'ohne'} Arbeitsnotizen, ${medien.length} Medien)`);
+    console.log(`Gebaut: dist/index.html, dist/en/index.html, dist/nyp/index.html (/nyp ${nyp.mitFormular ? 'mit' : 'ohne'} Formular, CONTEXT=${process.env.CONTEXT || '-'}, ${entwurfAus(process.env) ? 'mit' : 'ohne'} Arbeitsnotizen, ${medien.length} Medien)`);
   } catch (f) {
     console.error(f.message);
     process.exit(1);

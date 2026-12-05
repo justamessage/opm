@@ -19,7 +19,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { bauen, entwurfAus, PLATZHALTER, VERBOTEN_RECHT, pruefeRechtsseite, ohneKasten, ohneNotizen, pruefeMedien } from './bau.mjs';
+import { bauen, entwurfAus, PLATZHALTER, VERBOTEN_RECHT, pruefeRechtsseite, ohneKasten, ohneNotizen, pruefeMedien, ohneNypAbschnitt } from './bau.mjs';
 
 const QUELLE = readFileSync(new URL('./opm.html', import.meta.url), 'utf8');
 const sichtbar = (html) => html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -150,7 +150,9 @@ test('Impressum: HIGHERPlan GmbH, Text aus HIGHERPlan/oneproject - nur E-Mail ge
 });
 
 test('Datenschutz: Netlify vollständig wie auf dennisgoldhammer.me, nichts, was diese Seite nicht tut', () => {
-  const t = inhalt(lies('datenschutz.html'));
+  // Ohne den Abschnitt #nyp (Warteliste NEW YEAR PROMISE, DG 05.12.2026): er gehoert zu /nyp,
+  // nicht zur Startseite, und hat eigene Tests (pruefung-nyp.test.mjs).
+  const t = inhalt(ohneNypAbschnitt(lies('datenschutz.html')));
   // woertlich aus dennisgoldhammer.me (vorlage/datenschutz.html, Stand 19.09.2026)
   for (const satz of [
     'Die Seite wird von Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA ausgeliefert.',
