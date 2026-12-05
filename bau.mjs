@@ -225,7 +225,7 @@ export const NYP_DSE = /\n?<!--NYP-ANFANG[\s\S]*?<!--NYP-ENDE-->\n?/;
 export const ohneNypAbschnitt = (html) => html.replace(NYP_DSE, '\n');
 
 /** Was aus der Vorschau nie live gehen darf (Auftrag DG 05.12.2026, Punkte 2 und 4). */
-const NYP_VORSCHAU = /Vorschau:|Gemini|Vorschau-Platzhalter|In der Live-Version|keine Daten gesendet/;
+const NYP_VORSCHAU = /Vorschau:|Gemini|Vorschau-Platzhalter|In der Live-Version|keine Daten gesendet|class="preview"|id="demo"/;
 
 /**
  * Baut /nyp. Mit Platzhalter-Adresse weicht das Formular einer Zeile; mit jeder
@@ -252,13 +252,29 @@ export function bauenNyp(quelle) {
   return { html, mitFormular };
 }
 
+/** Selbst gehostete Skripte und Schriften fuer /nyp v6 (DG 05.12.2026: keine externen Quellen). */
+export const NYP_ORDNER = ['js', 'schriften'];
+
+/**
+ * Wie pruefeMedien fuer /js/ und /schriften/: jede angeforderte Datei muss da sein.
+ * Dazu: kein src/href nach aussen - ausser der einen Formular-Adresse (action, kein Laden).
+ */
+export function pruefeNypQuellen(html, hatDatei) {
+  const gefordert = [...new Set([...html.matchAll(/["'(]\/(js|schriften)\/([A-Za-z0-9._-]+)/g)].map((m) => `${m[1]}/${m[2]}`))];
+  const fehlt = gefordert.filter((d) => !hatDatei(d));
+  if (fehlt.length) throw new Error(`nyp: die Seite fordert ${fehlt.join(', ')} an - liegt nicht da, kein Bau`);
+  const fremd = [...html.matchAll(/(?:src|href|poster)\s*=\s*["'](https?:)?\/\/[^"']+/gi), ...html.matchAll(/url\(\s*["']?(https?:)?\/\/[^)"']+/gi), ...html.matchAll(/@import/gi)].map((m) => m[0]);
+  if (fremd.length) throw new Error(`nyp: externe Quelle ${fremd[0]} - kein Bau`);
+  return gefordert;
+}
+
 /** Der Abschnitt #nyp steht in der Erklaerung genau dann, wenn das Formular live ist. */
 export function pruefeNypDse(html, mitFormular) {
   const da = /<h2 id="nyp">/.test(html);
   if (mitFormular && !da) throw new Error('datenschutz.html: /nyp nimmt Anmeldungen an, der Abschnitt #nyp fehlt - kein Bau');
   if (!mitFormular && da) throw new Error('datenschutz.html: Abschnitt #nyp beschreibt ein Formular, das nicht live ist - kein Bau');
   if (mitFormular) {
-    const fehlt = [['Brevo', /Brevo GmbH/], ['Cloudflare', /Cloudflare/], ['Double-Opt-In', /Double-Opt-In/], ['Einwilligung', /Art\. 6 Abs\. 1 lit\. a/], ['Satz', /140 Zeichen/], ['Widerruf', /Art\. 7 Abs\. 3/]]
+    const fehlt = [['Brevo', /Brevo GmbH/], ['Cloudflare', /Cloudflare/], ['Double-Opt-In', /Double-Opt-In/], ['Einwilligung', /Art\. 6 Abs\. 1 lit\. a/], ['Ziel', /140 Zeichen/], ['Kickoff', /Kickoff/], ['Widerruf', /Art\. 7 Abs\. 3/]]
       .filter(([, r]) => !r.test(html)).map(([n]) => n);
     if (fehlt.length) throw new Error(`datenschutz.html: Abschnitt #nyp ohne ${fehlt.join(', ')} - kein Bau`);
   }
@@ -335,6 +351,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       writeFileSync(new URL(`./dist/${d}`, import.meta.url), recht);
     }
     const medien = pruefeMedien(html + nyp.html, (d) => existsSync(new URL(`./${MEDIEN}/${d}`, import.meta.url)));
+    pruefeNypQuellen(nyp.html, (d) => existsSync(new URL(`./${d}`, import.meta.url)));
+    for (const o of NYP_ORDNER) cpSync(new URL(`./${o}/`, import.meta.url), new URL(`./dist/${o}/`, import.meta.url), { recursive: true });
     if (medien.length) cpSync(new URL(`./${MEDIEN}/`, import.meta.url), new URL(`./dist/${MEDIEN}/`, import.meta.url), { recursive: true });
     console.log(`Gebaut: dist/index.html, dist/en/index.html, dist/nyp/index.html (/nyp ${nyp.mitFormular ? 'mit' : 'ohne'} Formular, CONTEXT=${process.env.CONTEXT || '-'}, ${entwurfAus(process.env) ? 'mit' : 'ohne'} Arbeitsnotizen, ${medien.length} Medien)`);
   } catch (f) {

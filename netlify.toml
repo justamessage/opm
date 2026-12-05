@@ -26,6 +26,23 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# /nyp v6 (DG 05.12.2026): selbst gehostete Skripte und Schrift lange im Cache. Die Dateinamen tragen
+# keine Version - wer GSAP oder die Schrift tauscht, gibt der neuen Datei einen neuen Namen.
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/schriften/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+    Access-Control-Allow-Origin = "https://oneproject.me"
+# Filme und Standbilder von /nyp: 30 Tage, danach im Hintergrund frisch (Tausch gleichen Namens moeglich).
+[[headers]]
+  for = "/medien/nyp-*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
+
 # Rechtsseiten unter /impressum und /datenschutz (Dateien aus recht/, siehe bau.mjs).
 [[redirects]]
   from = "/impressum"
