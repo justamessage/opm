@@ -3,701 +3,356 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEW YEAR PROMISE by OPM — Das Jahr beginnt im März</title>
-<meta name="description" content="Wissen hast du. Zugang hast du. Was fehlt, ist das, was dich beim Umsetzen hält. NEW YEAR PROMISE by OPM, 01.–31.03.2027.">
+<title>New Year Promise · OPM</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Du weißt längst, was zu tun ist. Dir fehlt etwas, das dich dranbleiben lässt. 31 Tage Rahmen, der hält. New Year Promise by OPM, 01.–31. März 2027.">
 <link rel="icon" href="/medien/opm-zeichen.png">
 <style>
-:root{
-  --ground:#0b0f16;--ground-2:#10151f;--ground-3:#141a26;--ink:#ece9f2;--ink-soft:#a5a1b6;--ink-faint:#6f6b82;
-  --line:#242a36;--line-soft:#1b212b;--haus:#9d4eff;--haus-dim:#6f35b8;--gold:#d9b46a;
-  --f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wrap:1160px
-}
+@font-face{font-family:"InterOPM";src:url("/schriften/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#09090b;--bg2:#0e0e11;--ink:#f2f1ee;--soft:#a3a3a8;--faint:#808087;--dim:#2e2e33;--v:#9d4eff;--rule:rgba(242,241,238,.1);--f:"InterOPM",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:1160px}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 button,input,textarea{font:inherit}
-:focus-visible{outline:2px solid var(--haus);outline-offset:4px}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
-.eyebrow{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
-.eyebrow.v{color:var(--haus)}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--haus);margin-right:10px;vertical-align:middle;box-shadow:0 0 12px var(--haus);animation:puls 2.4s ease-in-out infinite}
-@keyframes puls{50%{opacity:.35}}
-h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.035em;line-height:.98}
-h1{font-size:clamp(54px,9vw,120px)}
-h2{font-size:clamp(38px,6vw,76px)}
-h3{font-size:22px;letter-spacing:-.02em;line-height:1.2}
-.v{color:var(--haus)}
-.g{color:var(--gold)}
-.btn{display:inline-flex;align-items:center;gap:18px;justify-content:space-between;font-weight:700;font-size:15px;padding:17px 24px;background:var(--haus);color:#0b0f16;border:1px solid var(--haus);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
-.btn:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(157,78,255,.35)}
-.btn-ghost{background:none;color:var(--ink);border-color:var(--line)}
-.btn-ghost:hover{border-color:var(--ink-faint);box-shadow:none}
-
-/* reveal */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
-.rv.in{opacity:1;transform:none}
+:focus-visible{outline:2px solid var(--v);outline-offset:4px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
+.label{font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);display:inline-flex;align-items:center;gap:12px}
+.label:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--v);box-shadow:0 0 12px var(--v)}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.045em}
+.g{color:#5c5c62}
+.v{color:var(--v)}
+.btn{display:inline-flex;align-items:center;gap:12px;font-size:15px;font-weight:600;letter-spacing:-.01em;padding:16px 28px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;transition:transform .25s,background .25s,color .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btn.ghost:hover{border-color:var(--soft)}
+.btn .ar{transition:transform .25s}.btn:hover .ar{transform:translateX(3px)}
 
 /* header */
-header{position:sticky;top:0;z-index:10;background:rgba(11,15,22,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft)}
-.hd{display:flex;align-items:center;justify-content:space-between;height:72px}
-.brand{display:flex;align-items:center;gap:12px}
-.brand img{width:38px;height:38px;border-radius:50%;box-shadow:0 0 18px rgba(157,78,255,.45)}
-.brand b{font-weight:900;font-size:22px;letter-spacing:-.06em}
-.brand small{font-size:11px;letter-spacing:.14em;font-weight:600;color:var(--ink-faint);text-transform:uppercase;border-left:1px solid var(--line);padding-left:12px}
-.hd nav{display:flex;gap:30px;align-items:center;font-size:14px;font-weight:600;color:var(--ink-soft)}
-.hd nav a:hover{color:var(--ink)}
-.hd .btn{padding:11px 18px;font-size:14px}
+header{position:fixed;inset:0 0 auto 0;z-index:40;border-bottom:1px solid transparent;transition:background .4s,border-color .4s}
+header.solid{background:rgba(9,9,11,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-color:var(--rule)}
+.hd{display:flex;align-items:center;justify-content:space-between;height:76px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:-.02em;font-size:15px}
+.brand img{width:36px;height:36px;border-radius:50%}
+.hd .btn{padding:10px 18px;font-size:14px}
 
 /* hero */
-.hero{position:relative;overflow:hidden;min-height:calc(100vh - 72px);display:flex;align-items:center;padding:80px 0}
-.hero:before{content:"";position:absolute;width:1100px;height:1100px;right:-300px;top:50%;transform:translateY(-50%);background:radial-gradient(circle,rgba(157,78,255,.2),transparent 60%);pointer-events:none}
-.film{position:absolute;z-index:0;pointer-events:none;top:50%;right:-4%;transform:translateY(-50%);width:min(62%,980px);aspect-ratio:16/9;opacity:.95;
-  background:url("/medien/kopf.jpg") center/contain no-repeat;
-  -webkit-mask-image:radial-gradient(ellipse 29% 50% at 72% 47%,#000 54%,transparent 100%);
-  mask-image:radial-gradient(ellipse 29% 50% at 72% 47%,#000 54%,transparent 100%)}
-.film video{width:100%;height:100%;object-fit:contain;display:block}
-.hero .wrap{position:relative;z-index:1;width:100%}
-.hero-in{max-width:640px}
-.hero h1{margin:28px 0 30px}
-.lead{font-size:21px;line-height:1.55;color:var(--ink-soft);max-width:560px;margin:0}
-.lead b{color:var(--ink);font-weight:600}
-.hero .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
-.hero .fine{font-size:13px;color:var(--ink-faint);margin-top:16px}
-.scroll{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:11px;letter-spacing:.2em;color:var(--ink-faint);text-transform:uppercase;z-index:1}
-.scroll:after{content:"";display:block;width:1px;height:34px;background:linear-gradient(var(--haus),transparent);margin:10px auto 0}
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;display:flex;align-items:flex-end}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,9,11,.92),rgba(9,9,11,.55) 48%,rgba(9,9,11,.08) 82%),linear-gradient(0deg,var(--bg),rgba(9,9,11,0) 38%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-bottom:13vh}
+.hero h1{font-size:clamp(48px,7.4vw,108px);line-height:.98;margin:24px 0 28px}
+.hero h1 span{display:block}
+.hero p{font-size:19px;color:var(--soft);max-width:500px;margin:0 0 38px}
+.hero p b{color:var(--ink);font-weight:500}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.sound{position:absolute;z-index:3;right:28px;bottom:30px;background:none;border:0;color:var(--soft);font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:10px}
+.sound i{display:flex;gap:3px;align-items:flex-end;height:14px}
+.sound i b{width:2px;background:var(--v);height:4px;transition:height .3s}
+.sound[aria-pressed="true"] i b{animation:eq 1s ease-in-out infinite}
+.sound[aria-pressed="true"] i b:nth-child(2){animation-delay:.2s}.sound[aria-pressed="true"] i b:nth-child(3){animation-delay:.4s}
+@keyframes eq{50%{height:14px}}
+.cue{position:absolute;z-index:3;left:50%;bottom:26px;transform:translateX(-50%);width:1px;height:44px;background:linear-gradient(var(--soft),transparent);overflow:hidden}
+.cue:after{content:"";position:absolute;left:0;top:-44px;width:1px;height:44px;background:var(--ink);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{to{top:44px}}
 
-/* strip */
-.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--ground-2)}
-.strip .wrap{display:grid;grid-template-columns:repeat(5,1fr)}
-.strip .wrap>div{padding:26px 0 24px 22px;border-left:1px solid var(--line-soft)}
-.strip .wrap>div:first-child{border-left:0;padding-left:0}
-.strip b{display:block;font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1}
-.strip span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
-.strip .cd b{color:var(--haus)}
-
-section.s{padding:130px 0}
-.alt{background:var(--ground-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.head{display:grid;grid-template-columns:1fr 2fr;gap:40px;align-items:start;margin-bottom:64px}
-.head p{font-size:19px;color:var(--ink-soft);max-width:640px;margin:26px 0 0}
-.head p b{color:var(--ink);font-weight:600}
-
-/* scenes */
-.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.scene{border:1px solid var(--line);background:var(--ground-2);padding:26px 22px 24px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
-.scene .t{font-size:13px;font-weight:700;color:var(--haus);letter-spacing:.06em}
-.scene p{font-size:19px;font-weight:600;letter-spacing:-.015em;line-height:1.35;margin:18px 0 0;color:var(--ink)}
-.scene small{display:block;font-size:13px;color:var(--ink-faint);margin-top:12px;font-weight:400;letter-spacing:0}
-.after{margin-top:56px;font-size:clamp(26px,3.4vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.2;max-width:880px}
-.after span{color:var(--ink-faint)}
+/* pinned story */
+.story{height:100svh;display:flex;align-items:center;position:relative}
+.stack{font-size:clamp(46px,8vw,118px);font-weight:600;letter-spacing:-.05em;line-height:1.02}
+.stack span{display:block}
+.stack .last{margin-top:.45em}
+.note{position:absolute;left:0;right:0;bottom:9vh;text-align:center;color:var(--faint);font-size:14px}
 
 /* gap */
-.gap{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:0;border:1px solid var(--line);margin-top:8px}
-.gcol{padding:38px 32px;border-right:1px solid var(--line);position:relative}
-.gcol:last-child{border-right:0;background:linear-gradient(180deg,rgba(157,78,255,.12),rgba(157,78,255,.02))}
-.gcol .st{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.gcol .st.ok{color:var(--ink-faint)}
-.gcol .st.no{color:var(--haus)}
-.gcol h3{font-size:clamp(30px,3.4vw,44px);margin:18px 0 14px;letter-spacing:-.035em}
-.gcol p{color:var(--ink-soft);margin:0;font-size:16px}
-.gcol .mk{position:absolute;top:30px;right:28px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800}
-.gcol .mk.ok{border:1px solid var(--line);color:var(--ink-faint)}
-.gcol .mk.no{border:1px solid var(--haus);color:var(--haus);box-shadow:0 0 18px rgba(157,78,255,.4)}
-.thesis{margin-top:72px;display:grid;grid-template-columns:1fr 2fr;gap:40px}
-.thesis blockquote{margin:0;font-size:clamp(30px,4.2vw,54px);font-weight:800;letter-spacing:-.04em;line-height:1.08}
-.thesis blockquote span{color:var(--haus)}
-.thesis p{color:var(--ink-soft);font-size:18px;margin:0 0 16px}
-.thesis p b{color:var(--ink);font-weight:600}
+.gapsec{height:100svh;display:flex;align-items:center}
+.gapsec h2{font-size:clamp(52px,9vw,140px);line-height:1}
+.line{height:3px;width:0;background:var(--v);margin:44px 0 54px;box-shadow:0 0 22px var(--v)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);max-width:760px;border-top:1px solid var(--rule)}
+.trio div{padding:18px 0;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.trio small{display:block;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-top:4px}
+.trio .miss{color:var(--v)}.trio .miss small{color:var(--v)}
 
-/* holds */
-.holds{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.hold{border-top:2px solid var(--haus);background:var(--ground);padding:26px 20px 24px}
-.hold .n{font-size:44px;font-weight:900;letter-spacing:-.05em;line-height:1;color:var(--ink)}
-.hold h3{font-size:19px;margin:14px 0 8px}
-.hold p{color:var(--ink-soft);font-size:15px;margin:0}
+/* film grow */
+.filmsec{height:100svh;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.frame{position:relative;width:46vw;height:25.9vw;overflow:hidden;border-radius:14px}
+.frame video{width:100%;height:100%;object-fit:cover;display:block}
+.frame:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,9,11,.85),rgba(9,9,11,0) 55%)}
+.filmcap{position:absolute;left:0;right:0;bottom:8vh;z-index:3;text-align:center;padding:0 24px}
+.filmcap h2{font-size:clamp(36px,5vw,76px);line-height:1.05}
 
+/* words */
+.words{height:100svh;display:flex;align-items:center}
+.words .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;width:100%}
+.wlist .w{display:flex;align-items:baseline;gap:22px;opacity:.12;transition:opacity .4s}
+.wlist .w.on{opacity:1}
+.wlist small{font-size:13px;font-weight:600;letter-spacing:.1em;color:var(--faint);width:28px}
+.wlist span{font-size:clamp(54px,8vw,124px);font-weight:600;letter-spacing:-.05em;line-height:1.08}
+.wdesc{position:relative;min-height:170px}
+.wdesc div{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s}
+.wdesc div.on{opacity:1;transform:none}
+.wdesc b{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--v);font-weight:600;margin-bottom:14px}
+.wdesc p{font-size:clamp(22px,2.2vw,30px);line-height:1.35;letter-spacing:-.02em;margin:0;color:var(--ink);font-weight:500;max-width:460px}
 
-/* verbs */
-.verbs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.verb{border:1px solid var(--line);background:var(--ground-2);padding:34px 30px 30px;position:relative;overflow:hidden}
-.verb:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(var(--haus),transparent)}
-.verb .vn{font-size:13px;font-weight:700;color:var(--ink-faint);letter-spacing:.1em}
-.verb h3{font-size:clamp(44px,5vw,64px);letter-spacing:-.045em;margin:18px 0 6px;line-height:1}
-.verb .vk{color:var(--haus);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 18px}
-.verb p{color:var(--ink-soft);margin:0 0 14px}
-.verb .ex2{font-size:14px;color:var(--ink-faint);border-top:1px solid var(--line-soft);padding-top:14px;margin:18px 0 0}
 /* get */
-.get{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start}
-.dash{background:linear-gradient(180deg,#141b28,#0d121b);border:1px solid var(--line);padding:24px;box-shadow:0 40px 90px rgba(0,0,0,.5),0 0 60px rgba(157,78,255,.1);position:sticky;top:100px}
-.dtop{display:flex;justify-content:space-between;align-items:center}
-.pill{font-size:12px;font-weight:700;color:var(--haus);border:1px solid var(--haus-dim);padding:5px 10px;border-radius:99px}
-.dprom{margin:20px 0 18px;padding:18px;border:1px solid var(--line-soft);background:var(--ground)}
-.dprom p{margin:8px 0 0;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
-.dgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
-.dgrid span{aspect-ratio:1;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--ink-faint)}
-.dgrid span.ok{background:var(--haus);border-color:var(--haus);color:#0b0f16;font-weight:700}
-.dgrid span.ex{border-color:var(--gold);color:var(--gold)}
-.dgrid span.td{outline:2px solid var(--ink);outline-offset:2px;color:var(--ink)}
-.dlegend{display:flex;gap:16px;font-size:12px;color:var(--ink-faint);margin:12px 0 18px}
-.lg{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
-.lg.ok{background:var(--haus)}.lg.ex{border:1px solid var(--gold)}.lg.td{outline:2px solid var(--ink);outline-offset:-2px}
-.dact .btn{width:100%;justify-content:center}
-.dex{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:var(--ink-faint)}
-.dex b{border:1px solid var(--line);padding:6px 10px;font-weight:600;color:var(--ink-soft)}
-.dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
-.dstats div{border:1px solid var(--line-soft);padding:12px}
-.dstats b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em}
-.dstats span{font-size:11px;color:var(--ink-faint)}
-.getlist .gi{border-top:1px solid var(--line);padding:22px 0}
-.getlist .gi:last-child{border-bottom:1px solid var(--line)}
-.gk{font-size:20px;font-weight:800;letter-spacing:-.02em}
-.gi p{color:var(--ink-soft);margin:6px 0 0;font-size:16px}
-.gi p b{color:var(--ink);font-weight:600}
-@media (max-width:900px){.verbs,.get{grid-template-columns:1fr}.dash{position:relative;top:0}}
+.pad{padding:160px 0}
+.get{display:grid;grid-template-columns:1fr 1.3fr;gap:80px}
+.get h2{font-size:clamp(36px,4.6vw,64px);line-height:1.05;margin-top:22px}
+.list{border-top:1px solid var(--rule)}
+.item{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:26px 0;border-bottom:1px solid var(--rule);align-items:start}
+.item .ic{width:40px;height:40px;border:1px solid var(--rule);border-radius:50%;display:grid;place-items:center;color:var(--v)}
+.item .ic svg{width:18px;height:18px}
+.item b{display:block;font-size:19px;letter-spacing:-.02em;font-weight:600}
+.item span{color:var(--soft);font-size:16px}
 
-/* film slot */
-.filmslot{position:relative;aspect-ratio:16/9;border:1px solid var(--line);overflow:hidden;background:#07090e url("/medien/kopf.jpg") center/cover no-repeat}
-.filmslot:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,15,22,.92),rgba(11,15,22,.25) 60%)}
-.filmslot .cap{position:absolute;left:36px;bottom:32px;right:36px;z-index:1;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
-.filmslot .cap h3{font-size:clamp(26px,3.4vw,42px);letter-spacing:-.035em;max-width:640px;line-height:1.1}
-.play{width:78px;height:78px;border-radius:50%;background:var(--haus);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(157,78,255,.18),0 0 50px rgba(157,78,255,.5);flex-shrink:0}
-.play:before{content:"";border-left:20px solid #0b0f16;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:6px}
-.slotnote{font-size:12px;color:var(--ink-faint);margin-top:12px}
-/* Play-Knopf nur, wenn ein Film hinterlegt ist (data-video am .filmslot) */
-.filmslot:not([data-video]) .play{display:none}
+/* quote */
+.quote{position:relative;height:90svh;min-height:560px;overflow:hidden;display:flex;align-items:flex-end}
+.quote video{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover}
+.quote .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,9,11,.96),rgba(9,9,11,.15) 60%,rgba(9,9,11,.55))}
+.quote .wrap{position:relative;z-index:2;width:100%;padding-bottom:12vh}
+.quote blockquote{margin:0;font-size:clamp(32px,4.4vw,62px);font-weight:600;letter-spacing:-.04em;line-height:1.1;max-width:900px}
+.quote cite{display:block;margin-top:24px;font-style:normal;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
 
-/* months */
-.months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
-.m{border:1px solid var(--line);padding:16px 8px 14px;text-align:center;font-size:12px;color:var(--ink-faint);font-weight:600}
-.m b{display:block;font-size:22px;color:var(--ink-soft);font-weight:800;margin-bottom:4px}
-.m.first{border-color:var(--haus);background:rgba(157,78,255,.1);color:var(--ink);box-shadow:0 0 30px rgba(157,78,255,.2)}
-.m.first b{color:var(--haus)}
-.m.hi b{color:var(--ink)}
-.m small{display:block;font-size:10px;margin-top:6px;letter-spacing:.06em;color:var(--haus)}
+/* join */
+.join{text-align:center;position:relative;overflow:hidden}
+.join .glow{position:absolute;left:50%;top:44%;width:900px;height:900px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(157,78,255,.22),transparent 62%);pointer-events:none}
+.join .in{position:relative}
+.join img{width:120px;height:120px;border-radius:50%;margin:0 auto 34px;display:block}
+.join h2{font-size:clamp(44px,6vw,88px);line-height:1;margin-top:20px}
+.price{font-size:clamp(84px,10vw,140px);font-weight:600;letter-spacing:-.06em;line-height:1;margin:44px 0 6px}
+.price small{font-size:.3em;color:var(--soft);vertical-align:top;margin-left:6px;letter-spacing:0}
+.join .meta{color:var(--soft);margin:0 0 40px}
+.join .fine{color:var(--faint);font-size:13px;margin-top:20px}
 
-/* card */
-.cardwrap{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
-.card{background:linear-gradient(180deg,#151c29,#0e131c);border:1px solid var(--line);padding:30px 28px;position:relative;box-shadow:0 40px 90px rgba(0,0,0,.55)}
-.card:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--haus),var(--gold) 70%,transparent)}
-.card .top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
-.card .top img{width:30px;height:30px;border-radius:50%}
-.card .say{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.28;margin:26px 0 8px;min-height:98px}
-.card .say span{color:var(--haus)}
-.card label{display:block;font-size:12px;color:var(--ink-faint);margin:18px 0 8px;font-weight:600}
-.card input{width:100%;background:var(--ground);border:1px solid var(--line);color:var(--ink);padding:13px 14px}
-.card input::placeholder{color:var(--ink-faint)}
-.wit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px}
-.wit div{border:1px dashed var(--line);padding:12px 10px;font-size:12px;color:var(--ink-faint);text-align:center}
-.wit div b{display:block;font-size:22px;color:var(--ink);font-weight:800}
-.card .sig{display:flex;justify-content:space-between;margin-top:22px;padding-top:16px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--ink-faint)}
-
-/* rules */
-.rules{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
-.rule{padding:30px 26px 10px 0;border-right:1px solid var(--line-soft);margin-right:26px}
-.rule:last-child{border-right:0;margin-right:0}
-.rule .n{font-size:13px;font-weight:700;color:var(--haus);letter-spacing:.08em}
-.rule h3{margin:22px 0 14px}
-.rule p{color:var(--ink-soft);font-size:16px;margin:0}
-
-/* excuses */
-.ex{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.exc{border:1px solid var(--line);padding:28px 24px;background:var(--ground);transition:border-color .2s}
-.exc:hover{border-color:var(--haus-dim)}
-.exc .k{font-size:64px;font-weight:900;letter-spacing:-.05em;line-height:1;color:var(--line)}
-.exc h3{margin:18px 0 8px;font-size:26px}
-.exc p{color:var(--ink-faint);font-size:15px;margin:0}
-.tally{margin-top:40px;border:1px solid var(--line);padding:26px 28px;display:flex;gap:28px;align-items:center;flex-wrap:wrap;background:var(--ground)}
-.tally .msg{font-size:22px;font-weight:700;letter-spacing:-.02em;flex:1;min-width:260px}
-.tally .msg span{color:var(--haus)}
-.bar{height:6px;background:var(--line);width:100%;margin-top:14px}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--haus-dim),var(--haus));transition:width 1.6s ease}
-.tally.in .bar i{width:74%}
-.tally small{font-size:12px;color:var(--ink-faint)}
-
-/* timeline */
-.tl{border-left:1px solid var(--line);margin-left:6px}
-.tli{position:relative;padding:0 0 42px 36px;display:grid;grid-template-columns:170px 1fr;gap:24px}
-.tli:last-child{padding-bottom:0}
-.tli:before{content:"";position:absolute;left:-7px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--ground-2);border:2px solid var(--ink-faint)}
-.tli.live:before{background:var(--haus);border-color:var(--haus);box-shadow:0 0 14px var(--haus)}
-.tli .d{font-weight:800;font-size:20px;letter-spacing:-.02em}
-.tli .d small{display:block;font-size:11px;letter-spacing:.14em;color:var(--haus);font-weight:700;margin-top:4px}
-.tli p{margin:0;color:var(--ink-soft)}
-.tli h3{margin-bottom:6px}
-
-/* me */
-.me{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center}
-.me .em{width:220px;height:220px;border-radius:50%;box-shadow:0 0 80px rgba(157,78,255,.35)}
-.quote{font-size:clamp(28px,3.4vw,42px);font-weight:700;letter-spacing:-.03em;line-height:1.2;margin:22px 0 24px}
-.quote span{color:var(--haus)}
-.me p{color:var(--ink-soft);max-width:640px}
-.me p b{color:var(--ink);font-weight:600}
-
-/* price */
-.price-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center}
-.pc{border:1px solid var(--haus-dim);padding:40px;background:linear-gradient(180deg,#151a2a,#0d121b);box-shadow:0 0 80px rgba(157,78,255,.12)}
-.amount{font-size:112px;font-weight:900;letter-spacing:-.06em;line-height:1;margin:18px 0 6px}
-.amount sup{font-size:40px;vertical-align:top;margin-left:6px;color:var(--haus)}
-.pc ul{list-style:none;padding:0;margin:28px 0}
-.pc li{padding:13px 0 13px 28px;border-top:1px solid var(--line-soft);font-size:15px;position:relative;color:var(--ink-soft)}
-.pc li:before{content:"";position:absolute;left:2px;top:21px;width:10px;height:2px;background:var(--haus)}
-.pc li b{color:var(--ink);font-weight:600}
-.pc .btn{width:100%}
-.pc .fine{font-size:12px;color:var(--ink-faint);margin-top:14px}
-
-.nf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.nf div{border-top:2px solid var(--line);padding-top:20px;color:var(--ink-soft)}
-.nf b{color:var(--ink);display:block;font-size:19px;margin-bottom:8px;letter-spacing:-.01em}
-
-.faq{max-width:860px}
-details{border-top:1px solid var(--line);padding:22px 0}
-details:last-child{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-weight:700;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:20px}
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1.3fr;gap:80px}
+.faq h2{font-size:clamp(36px,4.6vw,64px);margin-top:22px}
+details{border-top:1px solid var(--rule);padding:22px 0}
+details:last-child{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;font-size:18px;font-weight:600;letter-spacing:-.02em}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"+";color:var(--haus);font-weight:400;font-size:26px;line-height:1}
-details[open] summary:after{content:"–"}
-details p{color:var(--ink-soft);max-width:720px;margin:14px 0 0}
+summary:after{content:"+";color:var(--soft);font-weight:300;font-size:22px;line-height:1;transition:transform .3s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{color:var(--soft);margin:12px 0 0;font-size:16px;max-width:600px}
 
-.end{text-align:center;padding:150px 0;position:relative;overflow:hidden;border-top:1px solid var(--line)}
-.end:before{content:"";position:absolute;left:50%;top:50%;width:1000px;height:1000px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(157,78,255,.2),transparent 60%);pointer-events:none}
-.end img{width:120px;height:120px;border-radius:50%;position:relative;box-shadow:0 0 60px rgba(157,78,255,.5);margin-bottom:34px}
-.end h2{font-size:clamp(56px,11vw,150px);position:relative}
-.end p{position:relative;color:var(--ink-soft);font-size:19px;margin:28px auto 0;max-width:520px}
-.end .btn{margin-top:40px;position:relative}
+footer{padding:40px 0;font-size:13px;color:var(--faint);border-top:1px solid var(--rule)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{margin-left:20px}footer a:hover{color:var(--ink)}
 
-footer{border-top:1px solid var(--line);padding:34px 0;font-size:13px;color:var(--ink-faint)}
-footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
-footer a:hover{color:var(--ink)}
-
-dialog{background:var(--ground-2);color:var(--ink);border:1px solid var(--line);padding:34px;width:min(520px,calc(100% - 28px))}
-dialog::backdrop{background:rgba(5,7,11,.82)}
-dialog h3{font-size:30px;margin:14px 0 10px}
-dialog p{color:var(--ink-soft);font-size:15px}
-dialog label{display:block;font-size:12px;font-weight:600;color:var(--ink-faint);margin:18px 0 7px}
-dialog input,dialog textarea{width:100%;background:var(--ground);border:1px solid var(--line);color:var(--ink);padding:13px}
-dialog .btn{width:100%;margin-top:22px}
-dialog .x{float:right;background:none;border:0;color:var(--ink-faint);font-size:26px;cursor:pointer;line-height:1}
-.demo{font-size:12px;color:var(--ink-faint);margin-top:12px}
-.demo a{text-decoration:underline;text-underline-offset:3px}
-.demo a:hover{color:var(--ink)}
-.einw{display:flex;gap:12px;align-items:flex-start;margin-top:20px}
-dialog .einw input{width:18px;height:18px;flex:0 0 18px;margin:3px 0 0;padding:0;accent-color:var(--haus)}
-dialog .einw label{margin:0;font-size:13px;font-weight:400;line-height:1.5;color:var(--ink-soft)}
+/* dialog */
+dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--rule);border-radius:18px;padding:42px 38px;width:min(500px,calc(100% - 28px))}
+dialog::backdrop{background:rgba(5,5,6,.82);backdrop-filter:blur(6px)}
+dialog h3{font-size:32px;margin:14px 0 8px;line-height:1.1}
+dialog h3 span{color:var(--faint)}
+dialog p{color:var(--soft);font-size:15px;margin:0}
+dialog label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:26px 0 8px}
+dialog input[type=email],dialog textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--rule);color:var(--ink);padding:10px 0;font-size:17px;resize:none}
+dialog input[type=email]:focus,dialog textarea:focus{outline:0;border-color:var(--v)}
+dialog .hint{font-size:13px;color:var(--faint);margin-top:8px}
+.consent{display:flex!important;align-items:flex-start;gap:12px;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;line-height:1.55;margin-top:26px!important}
+.consent input{margin-top:3px;flex-shrink:0;accent-color:var(--v)}
+dialog .btn{width:100%;justify-content:center;margin-top:26px}
+dialog .x{position:absolute;right:18px;top:14px;background:none;border:0;color:var(--faint);font-size:28px;cursor:pointer;line-height:1}
+.consent a{text-decoration:underline;text-underline-offset:2px}
 .honig{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#stand{font-size:13px;color:var(--soft);margin-top:14px;text-align:center;min-height:1em}
 #stand.fehler{color:#ff9e9e}
-.geschafft{font-size:18px;font-weight:600;color:var(--ink);margin:22px 0 0}
-.bald{font-size:18px;font-weight:600;color:var(--haus);margin:22px 0 0}
-.preview{position:fixed;right:16px;bottom:16px;z-index:20;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;background:var(--ground-2);border:1px solid var(--line);color:var(--ink-faint);padding:9px 12px}
+.geschafft{font-size:18px;font-weight:600;color:var(--ink);margin:26px 0 0}
 
-@media (max-width:980px){
-  .scenes{grid-template-columns:repeat(2,1fr)}
-  .holds{grid-template-columns:repeat(2,1fr)}
-}
+/* reveal */
+.rv{opacity:0;transform:translateY(22px)}
+
 @media (max-width:900px){
-  .hd nav a:not(.btn){display:none}
-  .brand small{display:none}
-  .hero{min-height:auto;padding:0 0 70px;flex-direction:column;align-items:stretch}
-  .film{position:relative;top:auto;right:auto;transform:none;width:160vw;margin:0 0 -60px -65vw;left:0}
-  .scroll{display:none}
-  .head,.thesis,.cardwrap,.price-wrap{grid-template-columns:1fr;gap:36px}
-  .head{margin-bottom:40px}
-  .strip .wrap{grid-template-columns:repeat(2,1fr)}
-  .strip .wrap>div{border-left:0;padding-left:0;border-bottom:1px solid var(--line-soft)}
-  .strip .cd{grid-column:1/-1;border-bottom:0!important}
-  section.s{padding:84px 0}
-  .gap{grid-template-columns:1fr}
-  .gcol{border-right:0;border-bottom:1px solid var(--line)}
-  .gcol:last-child{border-bottom:0}
-  .months{grid-template-columns:repeat(6,1fr)}
-  .rules,.ex,.nf{grid-template-columns:1fr}
-  .rule{border-right:0;margin-right:0;border-bottom:1px solid var(--line-soft);padding:26px 0}
-  .tli{grid-template-columns:1fr;gap:6px}
-  .me{grid-template-columns:1fr;gap:28px}
-  .me .em{width:140px;height:140px}
-  .amount{font-size:88px}
-  .pc{padding:28px}
-  .filmslot .cap{left:20px;right:20px;bottom:20px}
-  .play{width:58px;height:58px}
-  .end{padding:110px 0}
-}
-@media (max-width:560px){
-  .scenes,.holds{grid-template-columns:1fr}
-  .scene{min-height:auto}
+  .hd{height:66px}.brand span{display:none}
+  .hero .shade{background:linear-gradient(0deg,var(--bg) 0%,rgba(9,9,11,.8) 45%,rgba(9,9,11,.2) 100%)}
+  .sound{right:18px;bottom:20px}.cue{display:none}
+  .frame{width:88vw;height:49.5vw;border-radius:10px}
+  .words .wrap{grid-template-columns:1fr;gap:34px}
+  .wdesc{min-height:150px}
+  .get,.faq{grid-template-columns:1fr;gap:44px}
+  .pad{padding:110px 0}
+  .trio div{font-size:17px}
+  dialog{padding:36px 22px}
 }
 @media (prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   .rv{opacity:1;transform:none}
-  .bar i{width:74%}
+  .wlist .w{opacity:1}.wdesc div{position:static;opacity:1;transform:none;margin-bottom:18px}.wdesc{min-height:0}
+  .line{width:240px}
+  .cue:after,.sound i b{animation:none!important}
 }
 </style>
 </head>
 <body>
 
-<header>
+<header id="hd">
   <div class="wrap hd">
-    <a class="brand" href="#top"><img src="/medien/opm-zeichen.png" alt="OPM Zeichen"><b>OPM<span class="v">.</span></b><small>New Year Promise</small></a>
-    <nav>
-      <a href="#warum">Warum</a>
-      <a href="#regeln">Die Regeln</a>
-      <a href="#ablauf">Ablauf</a>
-      <a class="btn" href="#teilnehmen">Auf die Warteliste</a>
-    </nav>
+    <a class="brand" href="#top"><img src="/medien/opm-zeichen.png" alt="OPM"><span>One Project Me</span></a>
+    <button class="btn" data-open type="button">Warteliste</button>
   </div>
 </header>
 
 <main id="top">
 
 <section class="hero">
-  <div class="film" aria-hidden="true">
-    <video autoplay muted loop playsinline preload="auto" poster="/medien/kopf.jpg" tabindex="-1">
-      <source src="/medien/kopf.webm" type="video/webm">
-      <source src="/medien/kopf.mp4" type="video/mp4">
-    </video>
-  </div>
+  <video id="hv" autoplay muted loop playsinline preload="auto" poster="/medien/nyp-film-start.jpg"><source src="/medien/nyp-film.mp4" type="video/mp4"></video>
+  <div class="shade"></div>
   <div class="wrap">
-    <div class="hero-in">
-      <div class="eyebrow v"><span class="dot"></span>01.03. – 31.03.2027 · New Year Promise by OPM</div>
-      <h1>Das Jahr<br>beginnt im <span class="v">März.</span></h1>
-      <p class="lead">Du weißt längst, was du tun müsstest. <b>Dir fehlt nicht das Wissen. Dir fehlt das, was dich beim Tun hält.</b> Am 1. März gibst du ein Versprechen ab, vor drei Menschen, die nachfragen werden.</p>
-      <div class="actions">
-        <a class="btn" href="#teilnehmen" data-open>Auf die Warteliste <span>→</span></a>
-        <a class="btn btn-ghost" href="#warum">Warum das Ganze</a>
-      </div>
-      <p class="fine">31 Tage · 31 € einmalig · kein Abo · Start für alle am selben Abend</p>
+    <div class="label hl">New Year Promise · 01.–31. März 2027</div>
+    <h1><span class="hl">Du weißt längst,</span><span class="hl g">was zu tun ist.</span></h1>
+    <p class="hl">Dir fehlt nicht das Wissen. Dir fehlt etwas, das dich dranbleiben lässt, wenn die Lust weg ist. <b>Genau das bekommst du hier: 31 Tage, die halten.</b></p>
+    <div class="acts hl">
+      <button class="btn" data-open type="button">Platz auf der Warteliste <span class="ar">→</span></button>
+      <a class="btn ghost" href="#warum">Warum das Ganze</a>
     </div>
   </div>
-  <div class="scroll">Weiter</div>
+  <button class="sound" id="sound" type="button" aria-pressed="false"><i><b></b><b></b><b></b></i><span>Ton an</span></button>
+  <div class="cue" aria-hidden="true"></div>
 </section>
 
-<div class="strip">
+<!-- Story 1: Du hast alles -->
+<section class="story" id="warum">
   <div class="wrap">
-    <div><b>31</b><span>Tage</span></div>
-    <div><b>1</b><span>Satz</span></div>
-    <div><b>3</b><span>Zeugen</span></div>
-    <div><b>2</b><span>Live-Events</span></div>
-    <div class="cd"><b id="cd">——</b><span>Tage bis zum Start</span></div>
-  </div>
-</div>
-
-<!-- 01 Wiedererkennen -->
-<section class="s" id="warum">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">01 · Kennst du das?</div>
-      <div>
-        <h2>Du hast alles.<br><span class="v">Und trotzdem.</span></h2>
-        <p>Noch nie in der Geschichte war Wissen so leicht zu haben. Jedes Buch, jeder Kurs, jede Antwort ist einen Fingertipp entfernt. <b>Und trotzdem stehst du jedes Jahr wieder an derselben Stelle.</b></p>
-      </div>
-    </div>
-    <div class="scenes">
-      <div class="scene rv"><span class="t">23:41</span><p>Noch ein Video darüber, wie man Dinge durchzieht.<small>Das dritte heute.</small></p></div>
-      <div class="scene rv"><span class="t">Montag</span><p>„Diesmal wirklich.“<small>Wie letzten Montag.</small></p></div>
-      <div class="scene rv"><span class="t">Regal</span><p>Vier Bücher über Gewohnheiten. Zwei angefangen.<small>Alle gut.</small></p></div>
-      <div class="scene rv"><span class="t">App</span><p>Serie: 0 Tage.<small>Die Erinnerung ist längst stumm geschaltet.</small></p></div>
-    </div>
-    <p class="after rv">Das ist keine Schwäche. <span>Es ist ein fehlendes Stück, und das gibt es nirgends zum Herunterladen.</span></p>
-  </div>
-</section>
-
-<!-- 02 Die Lücke -->
-<section class="s alt">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">02 · Warum das Ganze</div>
-      <div>
-        <h2>Das Problem ist<br><span class="v">nicht das Wissen.</span></h2>
-        <p>Zwei der drei Dinge, die es für Veränderung braucht, hast du längst. Das dritte fehlt fast allen, und genau dafür gibt es diese 31 Tage.</p>
-      </div>
-    </div>
-    <div class="gap rv">
-      <div class="gcol"><span class="mk ok">✓</span><div class="st ok">Hast du</div><h3>Wissen.</h3><p>Du weißt, was gut für dich wäre. Du könntest es anderen erklären.</p></div>
-      <div class="gcol"><span class="mk ok">✓</span><div class="st ok">Hast du</div><h3>Zugang.</h3><p>Kurse, Apps, Bücher, Videos, alles ist da, rund um die Uhr, meistens kostenlos.</p></div>
-      <div class="gcol"><span class="mk no">!</span><div class="st no">Fehlt</div><h3>Halt.</h3><p>Etwas, das dich am Tag 9 hält, wenn die Lust weg ist. Ein Datum. Ein Wort. Menschen, die fragen. Ein Rahmen, der nicht verhandelt.</p></div>
-    </div>
-    <div class="thesis">
-      <blockquote class="rv">Wissen bewegt nichts.<br><span>Verbindlichkeit schon.</span></blockquote>
-      <div class="rv">
-        <p>Ein Kurs gibt dir noch mehr von dem, was du schon hast. <b>Der NEW YEAR PROMISE gibt dir das, was fehlt:</b> einen festen Anfang, ein Versprechen in einem Satz, drei Menschen, denen du es gibst, und jeden Tag einen Moment, in dem du Farbe bekennst.</p>
-        <p>Keine neuen Methoden, kein Lernstoff, sondern ein Rahmen, in dem das, was du längst weißt, endlich passiert.</p>
-      </div>
+    <div class="stack" id="stack">
+      <span class="s">Die Bücher.</span>
+      <span class="s">Die Podcasts.</span>
+      <span class="s">Die Apps.</span>
+      <span class="s">Die Vorsätze.</span>
+      <span class="s last">Und trotzdem.</span>
     </div>
   </div>
 </section>
 
-<!-- 03 Was du tust: drei Worte -->
-<section class="s" id="regeln">
+<!-- Story 2: Was fehlt -->
+<section class="gapsec" id="gap">
   <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">03 · Was du tust</div>
-      <div>
-        <h2>Drei Worte.<br><span class="v">Mehr musst du dir nicht merken.</span></h2>
-        <p>Kein Regelwerk, kein Lernplan. Wenn dich jemand fragt, was du im März machst, reicht ein Satz: <b>Ich verspreche, ich zeige, ich halte.</b></p>
-      </div>
-    </div>
-    <div class="verbs">
-      <div class="verb rv"><div class="vn">01</div><h3>Versprich.</h3><p class="vk">1 Satz</p><p>Ein Versprechen, keine Liste. Klar genug, dass du es jeden Tag prüfen kannst.</p><p class="ex2">„Ich verspreche dir, dass ich bis zum 31. März jeden Morgen eine Stunde an meinem Projekt arbeite.“</p></div>
-      <div class="verb rv"><div class="vn">02</div><h3>Zeig.</h3><p class="vk">3 Zeugen</p><p>Du schickst deine Versprechenskarte an drei Menschen aus deinem Leben. Erst dann geht deine Tür auf.</p><p class="ex2">Die Karte schickst du selbst. Wir schreiben niemanden an.</p></div>
-      <div class="verb rv"><div class="vn">03</div><h3>Halt.</h3><p class="vk">1 Tipp am Tag</p><p>Jeden Tag in deinem Dashboard: gehalten oder Ausrede. Am 31. März sagst du deinen Zeugen, wie es ausgegangen ist.</p><p class="ex2">Zehn Sekunden. Ehrlich.</p></div>
+    <div class="label">Warum</div>
+    <h2 style="margin-top:26px"><span class="ga" style="display:block">Was fehlt,</span><span class="gb" style="display:block">ist <span class="v">Halt.</span></span></h2>
+    <div class="line" id="line"></div>
+    <div class="trio">
+      <div class="t1">Wissen<small>hast du</small></div>
+      <div class="t2">Zugang<small>hast du</small></div>
+      <div class="t3 miss">Halt<small>fehlt</small></div>
     </div>
   </div>
 </section>
 
-<!-- 04 Was dich erwartet -->
-<section class="s alt" id="erwartet">
+<!-- Story 3: Film wächst -->
+<section class="filmsec" id="filmsec">
+  <div class="frame" id="frame"><video muted loop playsinline preload="metadata" poster="/medien/nyp-bild-karte.jpg" id="kv"><source src="/medien/nyp-film-karte.mp4" type="video/mp4"></video></div>
+  <div class="filmcap" id="filmcap"><div class="label">Der New Year Promise</div><h2 style="margin-top:18px">Kein Kurs. <span style="color:var(--soft)">Ein Rahmen, der dich hält.</span></h2></div>
+</section>
+
+<!-- Story 4: Drei Worte -->
+<section class="words" id="words">
   <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">04 · Was dich erwartet</div>
-      <div>
-        <h2>Alles, was dich<br><span class="v">31 Tage hält.</span></h2>
-        <p>Keine Videothek, kein Lernstoff. Nur das, was dich beim Tun trägt.</p>
-      </div>
+    <div class="wlist">
+      <div class="w on" data-i="0"><small>01</small><span>Versprich.</span></div>
+      <div class="w" data-i="1"><small>02</small><span>Zeig es.</span></div>
+      <div class="w" data-i="2"><small>03</small><span class="v">Halt.</span></div>
     </div>
-    <div class="get">
-      <div class="dash rv" aria-label="Beispielansicht des Dashboards">
-        <div class="dtop"><span class="brand"><img src="/medien/opm-zeichen.png" alt="" style="width:26px;height:26px"><b style="font-size:15px">Mein Promise</b></span><span class="pill">Tag 12 / 31</span></div>
-        <div class="dprom"><span class="eyebrow">Mein Versprechen</span><p>Jeden Morgen eine Stunde an meinem Projekt.</p></div>
-        <div class="dgrid" id="dgrid"></div>
-        <div class="dlegend"><span><i class="lg ok"></i>gehalten</span><span><i class="lg ex"></i>Ausrede</span><span><i class="lg td"></i>heute</span></div>
-        <div class="dact"><button class="btn" type="button">Heute gehalten ✓</button><div class="dex"><span>Ausrede:</span><b>Zeit</b><b>Kraft</b><b>Andere</b><b>Morgen</b></div></div>
-        <div class="dstats"><div><b>10</b><span>gehalten</span></div><div><b>1</b><span>Ausrede</span></div><div><b>212</b><span>von 287 heute</span></div></div>
-      </div>
-      <div class="getlist">
-        <div class="gi rv"><span class="gk">Dein Dashboard</span><p>Versprechen, Tageskalender, dein Tipp, deine Ausreden-Bilanz und die Bilanz der Gruppe an einem Ort.</p></div>
-        <div class="gi rv"><span class="gk">2 Live-Events</span><p><b>Kickoff am 01.03.</b> und <b>Abschluss am 31.03.</b>, für alle gleichzeitig, mit Aufzeichnung.</p></div>
-        <div class="gi rv"><span class="gk">31 Impulse</span><p>Jeden Morgen ein kurzer Impuls von mir. Eine Minute, keine Lektion.</p></div>
-        <div class="gi rv"><span class="gk">Die Gruppe</span><p>Alle, die am selben Tag dasselbe tun. Jeden Abend die Bilanz für alle sichtbar.</p></div>
-        <div class="gi rv"><span class="gk">Deine Versprechenskarte</span><p>Zum Teilen mit deinen drei Zeugen, per Nachricht, wie du willst.</p></div>
-        <div class="gi rv"><span class="gk">Deine Ausreden-Bilanz</span><p>Am 31. März schwarz auf weiß: was dich gehalten hat und was dich aufhält.</p></div>
-      </div>
+    <div class="wdesc">
+      <div class="on"><b>Ein Satz</b><p>Ein Ziel bis zum 31. März. Klar genug, dass du es jeden Tag prüfen kannst.</p></div>
+      <div><b>Ein Mensch</b><p>Ein Mensch aus deinem Leben weiß davon und fragt am 31. März nach. Allein gibt man leise auf, so nicht.</p></div>
+      <div><b>Ein Tipp am Tag</b><p>Gehalten oder Ausrede. Zehn Sekunden, ehrlich. Niemand fliegt raus, aber alles zählt.</p></div>
     </div>
   </div>
 </section>
 
-<!-- Film -->
-<section class="s alt" style="padding-top:110px;padding-bottom:110px">
-  <div class="wrap">
-    <div class="filmslot rv" role="img" aria-label="Kampagnenfilm">
-      <div class="cap">
-        <div><div class="eyebrow v" style="margin-bottom:14px">Der Film · 0:08</div><h3>Du weißt längst, was zu tun ist.</h3></div>
-        <span class="play" aria-hidden="true"></span>
-      </div>
+<!-- Was dich erwartet -->
+<section class="pad">
+  <div class="wrap get">
+    <div class="rv"><div class="label">Was dich erwartet</div><h2>Alles, was hält.<br><span class="g">Nichts, was ablenkt.</span></h2></div>
+    <div class="list">
+      <div class="item rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"/></svg></span><div><b>Kickoff · 01. März, live</b><span>Wir starten gemeinsam. Ich spreche über eure Ziele, und du legst deins fest.</span></div></div>
+      <div class="item rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v3M16 3v3"/></svg></span><div><b>Dein Dashboard</b><span>Dein Ziel, dein Kalender, dein täglicher Tipp und die Bilanz der Gruppe.</span></div></div>
+      <div class="item rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><div><b>31 Impulse</b><span>Jeden Morgen einer. Eine Minute, keine Lektion.</span></div></div>
+      <div class="item rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M14.5 15.2c.8-.5 1.6-.7 2.5-.7 2 0 3.6 1.2 4.2 3.5"/></svg></span><div><b>Die Gruppe</b><span>Menschen, die am selben Tag dasselbe tun. Abends die Bilanz für alle.</span></div></div>
+      <div class="item rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Abschluss · 31. März, live</b><span>Deine Bilanz, dein Zeuge, dein nächster Schritt.</span></div></div>
     </div>
   </div>
 </section>
 
-<!-- 04 Warum März -->
-<section class="s" id="maerz">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">05 · Warum März</div>
-      <div>
-        <h2>Dezember heißt<br><span class="v">der Zehnte.</span></h2>
-        <p>Septem, octo, novem, decem, also sieben, acht, neun, zehn. Die Namen stammen aus einer Zeit, in der das römische Jahr am <b>1. März</b> begann. Der Januar kam erst später an den Anfang, die Namen sind geblieben.</p>
-        <p><b>Was im Januar nicht gehalten hat, war also kein Scheitern, sondern ein Probelauf.</b> Der eigentliche Anfang kommt jetzt.</p>
-      </div>
-    </div>
-    <div class="months rv" aria-label="Die Monate, gezählt ab März">
-      <div class="m first"><b>1</b>März<small>START</small></div>
-      <div class="m"><b>2</b>April</div><div class="m"><b>3</b>Mai</div><div class="m"><b>4</b>Juni</div><div class="m"><b>5</b>Juli</div><div class="m"><b>6</b>Aug.</div>
-      <div class="m hi"><b>7</b>Sept.<small>SEPTEM</small></div><div class="m hi"><b>8</b>Okt.<small>OCTO</small></div><div class="m hi"><b>9</b>Nov.<small>NOVEM</small></div><div class="m hi"><b>10</b>Dez.<small>DECEM</small></div>
-      <div class="m"><b>11</b>Jan.</div><div class="m"><b>12</b>Feb.</div>
-    </div>
+<!-- Zitat -->
+<section class="quote">
+  <video muted loop playsinline preload="metadata" poster="/medien/nyp-bild-karte.jpg" id="qv"><source src="/medien/nyp-film-karte.mp4" type="video/mp4"></video>
+  <div class="shade"></div>
+  <div class="wrap rv">
+    <blockquote>„Am Wissen ist es fast nie gescheitert.<br><span class="g">Immer am Dranbleiben.“</span></blockquote>
+    <cite>Dennis Goldhammer · Gründer von OPM</cite>
   </div>
 </section>
 
-<!-- 05 Versprechenskarte -->
-<section class="s alt">
-  <div class="wrap cardwrap">
+<!-- Teilnehmen -->
+<section class="pad join" id="teilnehmen">
+  <div class="glow"></div>
+  <div class="wrap in">
+    <img class="rv" src="/medien/opm-zeichen-gross.png" alt="">
+    <div class="label rv">Season 01</div>
+    <h2 class="rv">Damit es diesmal <span class="g">hält.</span></h2>
+    <div class="price rv">31<small>€</small></div>
+    <p class="meta rv">01.–31. März 2027 · einmalig · kein Abo</p>
+    <div class="rv"><button class="btn" data-open type="button">Platz auf der Warteliste <span class="ar">→</span></button></div>
+    <p class="fine rv">Die Anmeldung öffnet zuerst für die Warteliste.</p>
+  </div>
+</section>
+
+<!-- Fragen -->
+<section class="pad" style="padding-top:40px">
+  <div class="wrap faq">
+    <div class="rv"><div class="label">Fragen</div><h2>Gut zu <span class="g">wissen.</span></h2></div>
     <div class="rv">
-      <div class="eyebrow">06 · Dein Versprechen</div>
-      <h2 style="margin-top:26px">Ein Satz.<br><span class="v">Dein Wort.</span></h2>
-      <p class="lead" style="margin-top:26px">Ein Vorsatz ist etwas, das du dir selbst sagst, und deshalb kannst du ihn leise wieder fallen lassen. <b>Ein Versprechen gibst du jemandem.</b> Schreib deins, gleich hier.</p>
+      <details><summary>Was, wenn ich einen Tag nicht halte?</summary><p>Du tippst, welche Ausrede es war, und machst am nächsten Tag weiter. Niemand fliegt raus. Am 31. März siehst du deine Bilanz.</p></details>
+      <details><summary>Schreibt ihr meinen Zeugen an?</summary><p>Nein. Du schickst deine Versprechenskarte selbst. Von deinem Zeugen speichern wir nichts.</p></details>
+      <details><summary>Was passiert mit meinem Ziel?</summary><p>Ich lese jedes Ziel selbst und spreche im Kickoff darüber, welche Ziele es gibt, ohne Namen. Wenn du dich austrägst, wird dein Ziel gelöscht.</p></details>
+      <details><summary>Warum März?</summary><p>Weil der Januar für viele die Probe war. Und weil das Jahr früher wirklich im März begann, deshalb heißt der Dezember bis heute „der Zehnte“.</p></details>
     </div>
-    <div class="card rv" aria-label="Versprechenskarte">
-      <div class="top"><img src="/medien/opm-zeichen.png" alt=""><span>New Year Promise · 01.03.2027</span></div>
-      <p class="say">Ich verspreche dir, dass ich bis zum 31. März <span id="sayPart">jeden Morgen eine Stunde an meinem Projekt arbeite.</span></p>
-      <label for="try">Probier deins aus</label>
-      <input id="try" maxlength="110" placeholder="… jeden Tag 20 Minuten laufe">
-      <div class="wit"><div><b>1</b>Zeuge</div><div><b>2</b>Zeuge</div><div><b>3</b>Zeuge</div></div>
-      <div class="sig"><span>Abnahme: 31.03.2027</span><span>OPM.</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- 07 Ausreden -->
-<section class="s alt">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">07 · Die vier Ausreden</div>
-      <div>
-        <h2>Wir zählen sie.<br><span class="v">Wir bewerten sie nicht.</span></h2>
-        <p>Am Ende gibt es nur vier Ausreden, egal wie gut sie klingen. Wer einen Tag nicht hält, fliegt nicht raus, sondern drückt die Ausrede. <b>Am 31. März bekommst du deine Bilanz</b> und siehst schwarz auf weiß, was dich aufhält.</p>
-      </div>
-    </div>
-    <div class="ex">
-      <div class="exc rv"><div class="k">1</div><h3>Zeit</h3><p>„Heute war einfach zu viel.“</p></div>
-      <div class="exc rv"><div class="k">2</div><h3>Kraft</h3><p>„Ich konnte nicht mehr.“</p></div>
-      <div class="exc rv"><div class="k">3</div><h3>Die anderen</h3><p>„Es kam was dazwischen. Wer anders.“</p></div>
-      <div class="exc rv"><div class="k">4</div><h3>Morgen</h3><p>„Ich mach's morgen doppelt.“</p></div>
-    </div>
-    <div class="tally rv" id="tally" aria-label="Beispiel einer Tagesbilanz">
-      <div class="msg">Tag 19. <span>212 von 287</span> haben gehalten.<div class="bar"><i></i></div></div>
-      <div><small>Ausrede 1: 41 · 2: 9 · 3: 17 · 4: 8</small><br><small>Jeden Abend, für alle sichtbar. (Beispiel)</small></div>
-    </div>
-  </div>
-</section>
-
-<!-- 08 Ablauf -->
-<section class="s" id="ablauf">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">08 · Ablauf</div>
-      <div>
-        <h2>31 Tage.<br><span class="v">Zwei Live-Events.</span></h2>
-        <p>Jeden Morgen ein kurzer Impuls von mir, jeden Tag deine Meldung, jeden Abend die Bilanz der Gruppe. Dazu zwei Live-Events, an denen wir alle zusammen sind: am Anfang und am Ende.</p>
-      </div>
-    </div>
-    <div class="tl rv">
-      <div class="tli"><div class="d">jetzt</div><div><h3>Warteliste</h3><p>Du trägst dich ein und erfährst als Erstes, wenn die Anmeldung öffnet.</p></div></div>
-      <div class="tli"><div class="d">bis 28.02.</div><div><h3>Versprechen schreiben</h3><p>Du formulierst deinen Satz im Dashboard, schickst die Karte an deine drei Zeugen, und deine Tür geht auf.</p></div></div>
-      <div class="tli live"><div class="d">01.03.<small>LIVE · KICKOFF</small></div><div><h3>Das Versprechen</h3><p>Der gemeinsame Start: Warum der März, warum Wissen nicht reicht, und wir sprechen es aus.</p></div></div>
-      <div class="tli"><div class="d">01.–31.03.</div><div><h3>Versprich. Zeig. Halt.</h3><p>Impuls am Morgen, dein Tipp im Dashboard, abends die Bilanz der Gruppe.</p></div></div>
-      <div class="tli live"><div class="d">31.03.<small>LIVE · ABSCHLUSS</small></div><div><h3>Die Abnahme</h3><p>Die Bilanz der Gruppe, deine Ausreden-Bilanz, deine Meldung an die Zeugen und was danach kommt.</p></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- 09 Ich -->
-<section class="s alt">
-  <div class="wrap me">
-    <img class="em rv" src="/medien/opm-zeichen-gross.png" alt="OPM Zeichen">
-    <div class="rv">
-      <div class="eyebrow">09 · Warum ich das mache</div>
-      <p class="quote">„Am Wissen ist es fast nie gescheitert. <span>Es ist immer am Dranbleiben gescheitert.</span>“</p>
-      <p>Seit über sechs Jahren arbeite ich mit Menschen aus der ganzen Welt. Angefangen hat alles mit einer Challenge, nicht mit einem Kurs. Was ich dabei immer wieder gesehen habe: <b>Die Menschen wussten, was zu tun war. Gefehlt hat der Rahmen, der sie hält.</b> Genau den baue ich hier.</p>
-      <p>Und ich mache mit. Mein Versprechen geht als erstes raus, mit drei Zeugen, so öffentlich wie deins. Am 31. März sage ich vor allen, ob ich gehalten habe.</p>
-      <p><b>Dennis Goldhammer</b><br><span style="color:var(--ink-faint);font-size:15px">Gründer von OPM · Ehemann, Vater, Sohn, Mensch</span></p>
-    </div>
-  </div>
-</section>
-
-<!-- 10 Preis -->
-<section class="s" id="teilnehmen">
-  <div class="wrap price-wrap">
-    <div class="rv">
-      <div class="eyebrow v"><span class="dot"></span>10 · Season 01</div>
-      <h2 style="margin-top:26px">Ein Monat.<br><span class="v">Ein Preis.</span></h2>
-      <p class="lead" style="margin-top:26px">31 Tage, 31 Euro. Genug, damit du es ernst nimmst. Wenig genug, damit Geld nicht deine Ausrede wird.</p>
-    </div>
-    <div class="pc rv">
-      <div class="eyebrow">New Year Promise · 01.–31.03.2027</div>
-      <div class="amount">31<sup>€</sup></div>
-      <div class="eyebrow">Einmalig · kein Abo · Warteliste offen</div>
-      <ul>
-        <li><b>Dein Dashboard</b> mit Versprechen, Tageskalender und Bilanz</li>
-        <li><b>2 Live-Events</b>: Kickoff am 01.03., Abschluss am 31.03.</li>
-        <li><b>31 Impulse</b>, jeden Morgen einer</li>
-        <li><b>Deine Versprechenskarte</b> für deine drei Zeugen</li>
-        <li><b>Deine Ausreden-Bilanz</b> am 31. März</li>
-        <li><b>Private OPM-Gruppe</b> für die 31 Tage</li>
-      </ul>
-      <button class="btn" data-open>Auf die Warteliste <span>→</span></button>
-      <p class="fine">Die Anmeldung öffnet zuerst für die Warteliste. Nach dem 31. März endet die Challenge. Ob du danach in Die Runde gehst, entscheidest du selbst.</p>
-    </div>
-  </div>
-</section>
-
-<section class="s alt">
-  <div class="wrap">
-    <div class="head rv"><div class="eyebrow">11 · Für wen das nichts ist</div><h2>Ehrlich<br><span class="v">vorab.</span></h2></div>
-    <div class="nf rv">
-      <div><b>Wenn du noch einen Kurs suchst.</b>Hier lernst du nichts Neues. Hier tust du, was du schon weißt.</div>
-      <div><b>Wenn du es niemandem sagen willst.</b>Ohne Zeugen geht es hier nicht.</div>
-      <div><b>Wenn du jemanden suchst, der dich trägt.</b>Ich zeige dir, was geht. Gehen musst du selbst.</div>
-    </div>
-  </div>
-</section>
-
-<section class="s">
-  <div class="wrap">
-    <div class="head rv"><div class="eyebrow">12 · Fragen</div><h2>Gut zu<br><span class="v">wissen.</span></h2></div>
-    <div class="faq rv">
-      <details><summary>Was passiert, wenn ich einen Tag nicht halte?</summary><p>Du meldest, welche der vier Ausreden es war, und machst am nächsten Tag weiter. Niemand fliegt raus. Aber jede Ausrede wird gezählt, und am Ende siehst du deine.</p></details>
-      <details><summary>Schreibt ihr meine Zeugen an?</summary><p>Nein. Du bekommst deine Versprechenskarte und schickst sie selbst, an wen du willst und wie du willst. Wir speichern keine Daten deiner Zeugen.</p></details>
-      <details><summary>Was für ein Versprechen geht?</summary><p>Alles, was du in 31 Tagen mit einer täglichen Handlung halten kannst: an deinem Projekt arbeiten, laufen, schreiben, etwas weglassen. Es muss deins sein, und du musst es jeden Tag tun können.</p></details>
-      <details><summary>Bekomme ich Inhalte oder Lektionen?</summary><p>Jeden Morgen einen kurzen Impuls, mehr nicht. Bewusst. Du hast genug Wissen. Hier geht es ums Tun.</p></details>
-      <details><summary>Wann sind die Live-Events?</summary><p>Kickoff am 01.03. und Abschluss am 31.03., jeweils abends. Die Uhrzeit bekommst du mit deinem Zugang. Wer live nicht kann, bekommt die Aufzeichnung.</p></details>
-      <details><summary>Warum gibt es eine Warteliste?</summary><p>Weil alle am selben Abend starten. Wer auf der Liste steht, erfährt als Erstes, wenn die Anmeldung öffnet, und hat seinen Platz sicher, bevor es öffentlich losgeht.</p></details>
-      <details><summary>Was kommt nach dem 31. März?</summary><p>Die Challenge endet, ganz bewusst. Wer weitermachen will, kann in Die Runde gehen, den laufenden Tisch von OPM. Kein automatisches Abo, keine versteckte Verlängerung.</p></details>
-    </div>
-  </div>
-</section>
-
-<section class="end">
-  <div class="wrap">
-    <img src="/medien/opm-zeichen-gross.png" alt="OPM Zeichen">
-    <div class="eyebrow v" style="position:relative"><span class="dot"></span>01.03.2027 · Der eigentliche Anfang</div>
-    <h2 style="margin-top:28px">Halt dein<br><span class="v">Wort.</span></h2>
-    <p>Du weißt, was zu tun ist. Ab dem 1. März wissen es drei Menschen mehr.</p>
-    <button class="btn" data-open>Platz auf der Warteliste sichern <span>→</span></button>
   </div>
 </section>
 
 </main>
 
-<footer>
-  <div class="wrap">
-    <div class="brand"><img src="/medien/opm-zeichen.png" alt="" style="width:28px;height:28px"><span><b style="color:var(--ink);font-size:16px">OPM<span class="v">.</span></b> &nbsp;One Project Me · HIGHERPlan GmbH</span></div>
-    <div><a href="/impressum">Impressum</a> &nbsp;·&nbsp; <a href="/datenschutz">Datenschutz</a></div>
-  </div>
-</footer>
+<footer><div class="wrap"><span>OPM · One Project Me</span><span><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></span></div></footer>
 
 <dialog id="modal">
-  <button class="x" aria-label="Schließen">×</button>
-  <div class="eyebrow v">New Year Promise · Season 01</div>
-  <h3>Auf die Warteliste.</h3>
-  <p>Du erfährst als Erstes, wenn die Anmeldung öffnet. Wenn du willst, schreib deinen Satz schon jetzt auf.</p>
-  <form id="f" method="post" action="__NYP_ENDPUNKT__" data-version="2026-12-05.1">
+  <button class="x" aria-label="Schließen" type="button">×</button>
+  <div class="label">New Year Promise · Season 01</div>
+  <h3>Auf die Warteliste. <span>Als Erste dabei.</span></h3>
+  <p>Du erfährst als Erstes, wenn die Anmeldung öffnet.</p>
+  <form id="f" method="post" action="https://anmeldung.higherplan.workers.dev/anmeldung" data-version="2026-12-05.2">
     <label for="mail">E-Mail</label>
     <input id="mail" name="email" type="email" required autocomplete="email" placeholder="du@beispiel.de">
-    <label for="goal">Mein Satz (optional) · Ich verspreche dir, dass ich bis zum 31. März …</label>
-    <textarea id="goal" name="satz" rows="3" maxlength="140"></textarea>
-    <div class="einw">
-      <input type="checkbox" id="ok" name="einwilligung" required>
-      <label for="ok" id="ok-text">Ja, trag mich auf die Warteliste für NEW YEAR PROMISE by OPM. Ich bekomme eine Mail, sobald die Anmeldung öffnet, und die Informationen zur Teilnahme. Schreibe ich meinen Satz dazu, wird er mit meiner Adresse gespeichert. Abmeldung jederzeit über den Link in jeder Mail.</label>
-    </div>
-    <p class="demo">Verantwortlich ist die HIGHERPlan GmbH. Was mit deinen Angaben passiert, steht in der <a href="/datenschutz#nyp">Datenschutzerklärung</a>.</p>
+    <label for="goal">Dein Ziel bis zum 31. März</label>
+    <textarea id="goal" name="satz" rows="2" maxlength="140" placeholder="Ein Satz reicht."></textarea>
+    <div class="hint">Freiwillig. Ich lese jedes Ziel und spreche im Kickoff darüber, ohne Namen.</div>
+    <label class="consent"><input type="checkbox" id="ok" name="einwilligung" required> <span id="ok-text">Ich möchte per E-Mail informiert werden, wenn die Anmeldung öffnet. Mein Ziel darf im Kickoff ohne meinen Namen besprochen werden. Abmelden geht jederzeit, dabei wird mein Ziel gelöscht. Details in der <a href="/datenschutz#nyp">Datenschutzerklärung</a>.</span></label>
     <div class="honig" aria-hidden="true"><label>Bitte leer lassen<input type="text" name="hp_bitte_leer" tabindex="-1" autocomplete="off"></label></div>
-    <button class="btn" type="submit">Eintragen <span>→</span></button>
-    <p class="demo" style="margin-top:14px">Du bekommst eine Mail zur Bestätigung. Austragen geht jederzeit.</p>
-    <p class="demo" id="stand" role="status" aria-live="polite"></p>
+    <button class="btn" type="submit">Eintragen <span class="ar">→</span></button>
+    <p id="stand" role="status" aria-live="polite"></p>
   </form>
 </dialog>
 
 
+<script src="/js/gsap.min.js"></script>
+<script src="/js/ScrollTrigger.min.js"></script>
 <script>
 (function(){
-  var start=new Date('2027-03-01T00:00:00+01:00');
-  function tick(){var d=Math.ceil((start-Date.now())/86400000);document.getElementById('cd').textContent=d>0?d:'LÄUFT';}
-  tick();setInterval(tick,60000);
-
-  var def=document.getElementById('sayPart').textContent,t=document.getElementById('try');
-  t.addEventListener('input',function(){var v=t.value.trim().replace(/^…\s*/,'');document.getElementById('sayPart').textContent=v||def;});
-
+  var hd=document.getElementById('hd');
+  function sc(){hd.classList.toggle('solid',window.scrollY>40);} sc(); addEventListener('scroll',sc,{passive:true});
+  var hv=document.getElementById('hv'),sb=document.getElementById('sound');
+  sb.addEventListener('click',function(){hv.muted=!hv.muted;if(!hv.muted){hv.currentTime=0;hv.play();}sb.setAttribute('aria-pressed',String(!hv.muted));sb.querySelector('span').textContent=hv.muted?'Ton an':'Ton aus';});
   var m=document.getElementById('modal');
-  document.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){var v=t.value.trim(),g=document.getElementById('goal');if(v&&g)g.value=v;m.showModal();});});
+  document.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();m.showModal();});});
   m.querySelector('.x').addEventListener('click',function(){m.close();});
-
+  m.addEventListener('click',function(e){if(e.target===m)m.close();});
   // Warteliste: hp-anmeldung, Mandant opm-nyp (Double-Opt-In). Erfolg nur, wenn der Worker ok meldet.
   var f=document.getElementById('f');
   if(f){
     var stand=document.getElementById('stand'),seit=Date.now();
-    var fehler=function(text,knopf){stand.className='demo fehler';stand.textContent=text;knopf.disabled=false;};
+    var fehler=function(text,knopf){stand.className='fehler';stand.textContent=text;knopf.disabled=false;};
     f.addEventListener('submit',function(e){
       e.preventDefault();
       if(!f.reportValidity())return;
       var knopf=f.querySelector('button[type=submit]'),el=f.elements;
-      knopf.disabled=true;stand.className='demo';stand.textContent='Moment …';
+      knopf.disabled=true;stand.className='';stand.textContent='Moment …';
       var koerper={
         shop:'opm-nyp',ort:'seite',
         email:el.email.value.trim(),satz:el.satz.value,
@@ -708,17 +363,61 @@ dialog .einw label{margin:0;font-size:13px;font-weight:400;line-height:1.5;color
       };
       fetch(f.getAttribute('action'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(koerper)})
         .then(function(r){return r.json().catch(function(){return {};}).then(function(d){
-          if(r.ok&&d.ok){var p=document.createElement('p');p.className='geschafft';p.textContent=d.satz||'Fast geschafft: Wir haben dir eine E-Mail geschickt. Bestätige den Link darin, dann stehst du auf der Liste.';f.replaceWith(p);return;}
+          if(r.ok&&d.ok){var p=document.createElement('p');p.className='geschafft';p.setAttribute('role','status');p.textContent=d.satz||'Wir haben dir eine E-Mail geschickt. Bestätige den Link darin, dann stehst du auf der Liste.';f.replaceWith(p);return;}
           fehler(d.satz||(d.felder&&Object.keys(d.felder).map(function(k){return d.felder[k];})[0])||'Das hat gerade nicht geklappt. Versuch es später noch einmal.',knopf);
         });},function(){fehler('Die Verbindung hat nicht geklappt. Versuch es bitte noch einmal.',knopf);});
     });
   }
 
-  var g=document.getElementById('dgrid');if(g){for(var i=1;i<=31;i++){var c=document.createElement('span');c.textContent=i<12?(i===7?'4':'✓'):String(i);c.className=i<12?(i===7?'ex':'ok'):(i===12?'td':'');g.appendChild(c);}}
-  var els=document.querySelectorAll('.rv');
-  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
-  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}})},{threshold:.15});
-  els.forEach(function(e,i){e.style.transitionDelay=(e.parentElement.children.length>2?(Array.prototype.indexOf.call(e.parentElement.children,e)%5)*80:0)+'ms';io.observe(e);});
+  // Videos nur abspielen, wenn sichtbar
+  ['kv','qv'].forEach(function(id){var v=document.getElementById(id);
+    new IntersectionObserver(function(en){en.forEach(function(x){x.isIntersecting?v.play().catch(function(){}):v.pause();});},{threshold:.15}).observe(v);});
+
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||!window.gsap){document.querySelectorAll('.rv').forEach(function(e){e.style.opacity=1;e.style.transform='none';});hv.removeAttribute('autoplay');if(reduce)hv.pause();document.querySelectorAll('.wlist .w,.wdesc div').forEach(function(e){e.classList.add('on')});return;}
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Hero rein
+  gsap.from('.hl',{opacity:0,y:30,filter:'blur(8px)',duration:1.1,ease:'power3.out',stagger:.12,delay:.15});
+
+  // 1: Du hast alles (gepinnt, gescrubbt)
+  var s=gsap.utils.toArray('#stack .s');
+  gsap.set(s.slice(1),{opacity:0,y:40});
+  var t1=gsap.timeline({scrollTrigger:{trigger:'#warum',start:'top top',end:'+=130%',pin:true,scrub:.6}});
+  t1.to(s[1],{opacity:1,y:0,duration:1})
+    .to(s[2],{opacity:1,y:0,duration:1})
+    .to(s[3],{opacity:1,y:0,duration:1})
+    .to(s.slice(0,4),{color:'#2e2e33',duration:1})
+    .to(s[4],{opacity:1,y:0,duration:1.2},'<.3')
+    .to({},{duration:.8});
+
+  // 2: Was fehlt, ist Halt
+  var t2=gsap.timeline({scrollTrigger:{trigger:'#gap',start:'top top',end:'+=100%',pin:true,scrub:.6}});
+  t2.from('#gap .gb',{opacity:0,y:50,duration:1})
+    .to('#line',{width:'min(420px,60vw)',duration:1})
+    .from('#gap .t1',{opacity:0,y:16,duration:.6})
+    .from('#gap .t2',{opacity:0,y:16,duration:.6})
+    .from('#gap .t3',{opacity:0,y:16,duration:.8})
+    .to({},{duration:.6});
+
+  // 3: Film wächst
+  var t3=gsap.timeline({scrollTrigger:{trigger:'#filmsec',start:'top top',end:'+=90%',pin:true,scrub:.6}});
+  t3.fromTo('#frame',{width:innerWidth<900?'88vw':'46vw',height:innerWidth<900?'49.5vw':'25.9vw',borderRadius:14},{width:'100vw',height:'100svh',borderRadius:0,duration:1.4,ease:'none'})
+    .from('#filmcap',{opacity:0,y:40,duration:.8},'-=.4')
+    .to({},{duration:.6});
+
+  // 4: Drei Worte
+  var ws=document.querySelectorAll('.wlist .w'),ds=document.querySelectorAll('.wdesc div');
+  function act(i){ws.forEach(function(w,k){w.classList.toggle('on',k<=i)});ds.forEach(function(d,k){d.classList.toggle('on',k===i)});}
+  ScrollTrigger.create({trigger:'#words',start:'top top',end:'+=120%',pin:true,scrub:true,onUpdate:function(st){act(Math.min(2,Math.floor(st.progress*3)));}});
+
+  // Zitat-Parallax
+  gsap.to('#qv',{yPercent:6,ease:'none',scrollTrigger:{trigger:'.quote',start:'top bottom',end:'bottom top',scrub:true}});
+
+  // Reveals
+  gsap.utils.toArray('.rv').forEach(function(el){
+    gsap.to(el,{opacity:1,y:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}});
+  });
 })();
 </script>
 </body>

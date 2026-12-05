@@ -19,7 +19,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { bauen, entwurfAus, PLATZHALTER, VERBOTEN_RECHT, pruefeRechtsseite, ohneKasten, ohneNotizen, pruefeMedien, ohneNypAbschnitt } from './bau.mjs';
+import { bauen, entwurfAus, PLATZHALTER, VERBOTEN_RECHT, pruefeRechtsseite, ohneKasten, ohneNotizen, pruefeMedien, ohneNypAbschnitt, FAVICON, FAVICON_DATEIEN, faviconSetzen } from './bau.mjs';
+
+const lies_bau = () => readFileSync(new URL('./bau.mjs', import.meta.url), 'utf8');
 
 const QUELLE = readFileSync(new URL('./opm.html', import.meta.url), 'utf8');
 const sichtbar = (html) => html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -31,12 +33,58 @@ const VORSCHAU = bauen(QUELLE, { entwurf: true });
 // Verkauf. Bitte den AGB-Link vorerst aus dem Fuß entfernen [...] Er kommt zurück, wenn die
 // Mitgliedschaft kostenpflichtig wird."
 
-test('Favicon: eingebettetes SVG, nur Mitternacht und OPM-Violett, kein externer Verweis', () => {
-  const icon = LIVE.match(/<link rel="icon" href="data:image\/svg\+xml,([^"]+)">/);
-  assert.ok(icon, 'Favicon im <head>');
-  const svg = decodeURIComponent(icon[1]);
-  assert.deepEqual([...new Set(svg.match(/#[0-9a-f]{6}/gi))].sort(), ['#0b0f16', '#9d4eff']);
-  assert.doesNotMatch(svg, /href=|src=|url\(/);
+// DG 05.12.2026: Favicon-Set aus dem OPM-Zeichen fuer /nyp/ UND die Startseite, "das bisherige ersetzen".
+test('Favicon: das Set (ICO, SVG, 16/32 PNG, Apple, Manifest) einmal im <head>, kein altes eingebettetes SVG', () => {
+  const kopf = LIVE.slice(0, LIVE.indexOf('</head>'));
+  assert.ok(kopf.includes(FAVICON), 'das Set steht im <head>');
+  assert.equal((LIVE.match(/rel="icon"/g) || []).length, 4);
+  assert.doesNotMatch(LIVE, /rel="icon" href="data:/);
+  for (const d of FAVICON_DATEIEN) assert.ok(existsSync(new URL(`./favicon/${d}`, import.meta.url)), d);
+});
+
+// DG 05.12.2026 spaet: "favicon-32x32.png, favicon.ico (32er und 48er Ebene) und favicon.svg: das ECHTE OPM-Zeichen
+// [...] eng beschnitten, rund, auf #09090b, leicht nachgeschaerft und minimal aufgehellt [...] favicon.svg darf das
+// Zeichen als eingebettetes PNG enthalten. NUR favicon-16x16.png und die 16er Ebene im .ico bleiben die vereinfachte
+// Fassung (Ring + "ME")." Unterscheidungsmerkmal: das echte Zeichen hat Gold und Violett in vielen Toenen, die
+// vereinfachte Fassung nur drei Farben plus Kantenglaettung zwischen ihnen.
+test('Favicon: 32/48/SVG sind das echte Zeichen, nur 16 bleibt vereinfacht', async () => {
+  const svg = readFileSync(new URL('./favicon/favicon.svg', import.meta.url), 'utf8');
+  const bild = svg.match(/<image [^>]*href="data:image\/png;base64,([A-Za-z0-9+/=]+)"/);
+  assert.ok(bild, 'SVG traegt das Zeichen als eingebettetes PNG');
+  assert.doesNotMatch(svg.replace(bild[0], '').replace('url(#k)', ''), /href=|src=|url\(/, 'kein Verweis nach aussen');
+  assert.doesNotMatch(svg, /<path /, 'kein ME-Pfad mehr im SVG');
+  const ico = readFileSync(new URL('./favicon/favicon.ico', import.meta.url));
+  const eintrag = (i) => ico.subarray(ico.readUInt32LE(6 + 16 * i + 12), ico.readUInt32LE(6 + 16 * i + 12) + ico.readUInt32LE(6 + 16 * i + 8));
+  const p16 = readFileSync(new URL('./favicon/favicon-16x16.png', import.meta.url));
+  const p32 = readFileSync(new URL('./favicon/favicon-32x32.png', import.meta.url));
+  assert.ok(eintrag(0).equals(p16), 'ICO 16 = favicon-16x16.png (vereinfacht)');
+  assert.ok(eintrag(1).equals(p32), 'ICO 32 = favicon-32x32.png (echtes Zeichen)');
+  // Farbvielfalt ueber den Pixelinhalt (zlib-Rohdaten); Positivkontrolle: 16 (vereinfacht) liegt klar darunter.
+  const { inflateSync } = await import('node:zlib');
+  const farben = (png) => {
+    const idat = []; for (let o = 8; o < png.length;) { const n = png.readUInt32BE(o); const t = png.subarray(o + 4, o + 8).toString(); if (t === 'IDAT') idat.push(png.subarray(o + 8, o + 8 + n)); o += 12 + n; }
+    const w = png.readUInt32BE(16); const roh = inflateSync(Buffer.concat(idat)); const f = new Set();
+    // nur echte RGBA-Bilder ohne Filter-Rueckrechnung: grob, aber als Vielfaltsmass reicht die Menge der Rohbytes-Tripel
+    for (let i = 0; i + 2 < roh.length; i += 4) f.add((roh[i] << 16) | (roh[i + 1] << 8) | roh[i + 2]);
+    return f.size;
+  };
+  assert.ok(farben(p32) > 2 * farben(p16), `32 echt (${farben(p32)}) gegen 16 vereinfacht (${farben(p16)})`);
+  assert.ok(farben(eintrag(2)) > 2 * farben(p16), `48 echt (${farben(eintrag(2))})`);
+});
+
+test('Favicon-Dateien: Groessen stimmen, ICO mit 16/32/48, Manifest mit Name und Farben', () => {
+  const masse = (d) => { const b = readFileSync(new URL(`./favicon/${d}`, import.meta.url)); assert.equal(b.subarray(1, 4).toString(), 'PNG', d); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  for (const [d, g] of [['favicon-16x16.png', 16], ['favicon-32x32.png', 32], ['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512], ['icon-maskable-512.png', 512]]) assert.deepEqual(masse(d), [g, g], d);
+  const ico = readFileSync(new URL('./favicon/favicon.ico', import.meta.url));
+  assert.deepEqual([ico.readUInt16LE(2), ico.readUInt16LE(4)], [1, 3], 'ICO mit drei Bildern');
+  assert.deepEqual([0, 1, 2].map((i) => ico.readUInt8(6 + 16 * i)), [16, 32, 48]);
+  const m = JSON.parse(readFileSync(new URL('./favicon/site.webmanifest', import.meta.url), 'utf8'));
+  assert.equal(m.name, 'OPM · One Project Me');
+  assert.equal(m.theme_color, '#09090b');
+  assert.equal(m.background_color, '#09090b');
+  assert.deepEqual(m.icons.map((i) => [i.src, i.sizes, i.purpose || 'any']), [['/icon-192.png', '192x192', 'any'], ['/icon-512.png', '512x512', 'any'], ['/icon-maskable-512.png', '512x512', 'maskable']]);
+  assert.match(lies_bau(), /for \(const d of FAVICON_DATEIEN\) cpSync/);
+  assert.match(readFileSync(new URL('./netlify.toml', import.meta.url), 'utf8'), /for = "\/site\.webmanifest"\s*\n\s*\[headers\.values\]\s*\n\s*Content-Type = "application\/manifest\+json; charset=utf-8"/);
 });
 
 
@@ -190,6 +238,36 @@ test('Fußlinks: Startseite und Rechtsseiten zeigen auf /impressum und /datensch
   }
   for (const html of [lies('impressum.html'), lies('datenschutz.html')]) {
     assert.doesNotMatch(html, /href="\/agb"|HIGHERPlan GmbH<span>|höheren Plan/);
-    assert.match(html, /<link rel="icon" href="data:image\/svg\+xml,/, 'Favicon wie auf der Startseite - keine 404 für /favicon.ico');
+    assert.match(faviconSetzen(html), /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg">/, 'Favicon-Set wie auf der Startseite');
+    assert.match(lies_bau(), /let recht = faviconSetzen\(/, 'der Bau setzt es auch auf den Rechtsseiten');
   }
+});
+
+// DG 05.12.2026 spaet, zweite Fassung (ersetzt die vorige): "NUR der Kreis, alles ausserhalb des Kreises TRANSPARENT."
+// Ausnahme apple-touch-icon und maskable: voller Hintergrund #09090b, Zeichen rund mit Rand (Kreis ca. 80 %).
+// Erstes Pixel der ersten Zeile = Rohbytes hinter dem Filterbyte (jeder PNG-Filter hat dort nur Nullen als Nachbarn).
+const ecke = (d) => {
+  const png = readFileSync(new URL(`./favicon/${d}`, import.meta.url));
+  const idat = []; for (let o = 8; o < png.length;) { const n = png.readUInt32BE(o); if (png.subarray(o + 4, o + 8).toString() === 'IDAT') idat.push(png.subarray(o + 8, o + 8 + n)); o += 12 + n; }
+  return { typ: png.readUInt8(25), px: [...inflateSyncRoh(Buffer.concat(idat)).subarray(1, 5)] };
+};
+import { inflateSync as inflateSyncRoh } from 'node:zlib';
+
+test('Favicon: rund, aussen 100 % transparent (16/32/48/192/512); 180 und maskable mit vollem #09090b', () => {
+  for (const d of ['favicon-16x16.png', 'favicon-32x32.png', 'icon-192.png', 'icon-512.png']) {
+    const { typ, px } = ecke(d);
+    assert.equal(typ, 6, `${d}: RGBA`);
+    assert.equal(px[3], 0, `${d}: Ecke transparent`);
+  }
+  const ico = readFileSync(new URL('./favicon/favicon.ico', import.meta.url));
+  assert.equal(ico.readUInt8(6 + 32), 48);
+  for (const d of ['apple-touch-icon.png', 'icon-maskable-512.png']) {
+    const { typ, px } = ecke(d);
+    assert.ok(typ === 2 || (typ === 6 && px[3] === 255), `${d}: deckend`);
+    assert.deepEqual(px.slice(0, 3), [0x09, 0x09, 0x0b], `${d}: Hintergrund #09090b`);
+  }
+  const svg = readFileSync(new URL('./favicon/favicon.svg', import.meta.url), 'utf8');
+  assert.match(svg, /<clipPath id="k"><circle cx="16" cy="16" r="16"\/><\/clipPath>/);
+  assert.match(svg, /<image [^>]*clip-path="url\(#k\)"/);
+  assert.doesNotMatch(svg, /<rect/, 'kein Quadrat');
 });

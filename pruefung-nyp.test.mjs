@@ -17,26 +17,30 @@
  *       umleiten." - die Seite liegt jetzt unter /nyp.
  *   7. "Tests laufen lassen (inkl. Klammer-Balance-Test)"
  *   DG 05.12.2026 (Nachtrag): "das Favicon braucht das Logo in klein dann auf der Seite"
+ *   DG 05.12.2026 abends, v6: "/nyp/ auf v6 aus dem Paket. /js/ und /schriften/ ausliefern, lange
+ *       Cache-Dauer, keine externen Quellen. Lizenzhinweise im Repo ablegen." - Formular "Felder und
+ *       Texte exakt aus v6 [...] Version 2026-12-05.2" - "noindex bleibt bis zum Go."
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-  bauenNyp, pruefeNypDse, ohneNypAbschnitt, pruefeMedien, NYP_PLATZHALTER, NYP_ENDPUNKT, NYP_BALD, VERBOTEN_RECHT,
+  bauenNyp, FAVICON, pruefeNypDse, ohneNypAbschnitt, pruefeMedien, pruefeNypQuellen, NYP_PLATZHALTER, NYP_ENDPUNKT, NYP_BALD, VERBOTEN_RECHT,
 } from './bau.mjs';
 import { entscheide, config } from './netlify/edge-functions/sprache.js';
 
 const lies = (d) => readFileSync(new URL(`./${d}`, import.meta.url), 'utf8');
 const QUELLE = lies('nyp/index.html');
 const DSE = lies('recht/datenschutz.html');
-const OHNE = bauenNyp(QUELLE);
-const MIT = bauenNyp(QUELLE.replace(`action="${NYP_PLATZHALTER}"`, `action="${NYP_ENDPUNKT}"`));
+// v6 traegt die echte Adresse (live erst mit dem Go-Merge); OHNE ist die Gegenprobe mit Platzhalter.
+const MIT = bauenNyp(QUELLE);
+const OHNE = bauenNyp(QUELLE.replace(`action="${NYP_ENDPUNKT}"`, `action="${NYP_PLATZHALTER}"`));
 const sichtbar = (html) => html.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 // Wortgleich mit hp-anmeldung, konfig/shops.json, Mandant opm-nyp (Regel 3 dort: zwei Werte, ein
 // Abgleich). Zur Laufzeit weist der Worker jede Abweichung mit 409 ab.
-const VERSION = '2026-12-05.1';
-const TEXT = 'Ja, trag mich auf die Warteliste für NEW YEAR PROMISE by OPM. Ich bekomme eine Mail, sobald die Anmeldung öffnet, und die Informationen zur Teilnahme. Schreibe ich meinen Satz dazu, wird er mit meiner Adresse gespeichert. Abmeldung jederzeit über den Link in jeder Mail.';
+const VERSION = '2026-12-05.2';
+const TEXT = 'Ich möchte per E-Mail informiert werden, wenn die Anmeldung öffnet. Mein Ziel darf im Kickoff ohne meinen Namen besprochen werden. Abmelden geht jederzeit, dabei wird mein Ziel gelöscht. Details in der Datenschutzerklärung.';
 
 // --- Bau ------------------------------------------------------------------------------------
 
@@ -47,7 +51,7 @@ test('Bau: /nyp landet in dist/nyp/index.html, zusammen mit Startseite und Recht
 });
 
 test('Formular mit Platzhalter geht nie live: es weicht einer Zeile, kein <form>, kein Feld', () => {
-  assert.ok(QUELLE.includes(`action="${NYP_PLATZHALTER}"`), 'Positivkontrolle: die Quelle trägt den Platzhalter');
+  assert.ok(QUELLE.includes(`action="${NYP_ENDPUNKT}"`), 'v6: die Quelle trägt die echte Adresse - live erst mit dem Go-Merge');
   assert.equal(OHNE.mitFormular, false);
   assert.doesNotMatch(OHNE.html, /<form\b|<input\b[^>]*type="email"|<textarea\b/);
   assert.ok(OHNE.html.includes(`<p class="bald">${NYP_BALD}</p>`));
@@ -57,12 +61,15 @@ test('Formular mit Platzhalter geht nie live: es weicht einer Zeile, kein <form>
 
 test('Formular schickt nur an hp-anmeldung - jede andere Adresse bricht den Bau', () => {
   assert.equal(MIT.mitFormular, true);
-  assert.throws(() => bauenNyp(QUELLE.replace(`action="${NYP_PLATZHALTER}"`, 'action="https://example.com/x"')), /erlaubt ist nur/);
+  assert.throws(() => bauenNyp(QUELLE.replace(`action="${NYP_ENDPUNKT}"`, 'action="https://example.com/x"')), /erlaubt ist nur/);
   assert.equal(NYP_ENDPUNKT, 'https://anmeldung.higherplan.workers.dev/anmeldung');
 });
 
-test('Felder: E-Mail Pflicht, Satz optional mit höchstens 140 Zeichen', () => {
+test('Felder: E-Mail Pflicht, Ziel optional mit höchstens 140 Zeichen - Beschriftungen wie v6', () => {
   const form = MIT.html.match(/<form id="f"[\s\S]*?<\/form>/)[0];
+  assert.match(form, /<label for="mail">E-Mail<\/label>/);
+  assert.match(form, /<label for="goal">Dein Ziel bis zum 31\. März<\/label>/);
+  assert.match(form, /<div class="hint">Freiwillig\. Ich lese jedes Ziel und spreche im Kickoff darüber, ohne Namen\.<\/div>/);
   assert.match(form, /<input id="mail" name="email" type="email" required/);
   const satz = form.match(/<textarea[^>]*>/)[0];
   assert.match(satz, /name="satz"/);
@@ -75,7 +82,9 @@ test('Einwilligung: eigene Checkbox, nicht vorausgewählt, Text unter dem Feld, 
   const box = form.match(/<input type="checkbox" id="ok"[^>]*>/)[0];
   assert.match(box, /required/);
   assert.doesNotMatch(box, /checked/);
-  assert.equal(form.match(/<label for="ok" id="ok-text">([^<]+)<\/label>/)[1], TEXT);
+  // textContent des Spans = das, was das Skript an den Worker schickt (der Link zaehlt als Text mit).
+  const span = form.match(/<span id="ok-text">([\s\S]*?)<\/span><\/label>/)[1];
+  assert.equal(span.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), TEXT);
   assert.match(form, new RegExp(`data-version="${VERSION}"`));
   assert.ok(form.indexOf('name="satz"') < form.indexOf('id="ok"'), 'unter den Feldern, vor dem Knopf');
   assert.ok(form.indexOf('id="ok"') < form.indexOf('type="submit"'));
@@ -98,16 +107,41 @@ test('Abschicken: JSON an den Worker, Mandant opm-nyp, Erfolg nur bei ok vom Wor
 
 test('Vorschau-Reste sind weg: kein Demo-Hinweis, keine Demo-Logik, keine Gemini-Zeile', () => {
   for (const html of [QUELLE, OHNE.html, MIT.html]) {
-    assert.doesNotMatch(html, /Vorschau:|keine Daten gesendet|In der Live-Version|Gemini|Vorschau-Platzhalter|id="demo"/);
+    assert.doesNotMatch(html, /Vorschau:|keine Daten gesendet|In der Live-Version|Gemini|Vorschau-Platzhalter|id="demo"|class="demo"|class="preview"|\.preview\{/);
   }
+  assert.throws(() => bauenNyp(QUELLE.replace('</form>', '<p class="demo" id="demo">x</p></form>')), /Vorschau-Rest/);
   assert.throws(() => bauenNyp(QUELLE.replace('</main>', '<p>Vorschau: Test</p></main>')), /Vorschau-Rest/);
 });
 
-test('Film-Platzhalter bleibt Standbild, Play-Knopf nur mit hinterlegtem Video', () => {
-  assert.match(OHNE.html, /<div class="filmslot rv" role="img"/);
-  assert.doesNotMatch(OHNE.html, /class="filmslot[^"]*"[^>]*data-video/, 'noch kein Video hinterlegt');
-  assert.match(OHNE.html, /\.filmslot:not\(\[data-video\]\) \.play\{display:none\}/);
-  assert.match(OHNE.html, /<span class="play" aria-hidden="true"><\/span>/);
+test('Hero-Film: stumm, Schleife, inline, Poster sofort; Ton-Knopf; reduzierte Bewegung hält an', () => {
+  const v = MIT.html.match(/<video id="hv"[^>]*>/)[0];
+  for (const a of ['autoplay', 'muted', 'loop', 'playsinline', 'poster="/medien/nyp-film-start.jpg"']) assert.ok(v.includes(a), a);
+  assert.match(MIT.html, /<source src="\/medien\/nyp-film\.mp4" type="video\/mp4">/);
+  assert.match(MIT.html, /<button class="sound" id="sound" type="button" aria-pressed="false">/);
+  const js = MIT.html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.match(js, /hv\.muted=!hv\.muted/);
+  assert.match(js, /prefers-reduced-motion: reduce/);
+  assert.match(js, /if\(reduce\)hv\.pause\(\)/);
+  // Karte und Zitat laden nur Metadaten und spielen nur, wenn sichtbar.
+  for (const id of ['kv', 'qv']) assert.match(MIT.html, new RegExp(`<video muted loop playsinline preload="metadata" poster="/medien/nyp-bild-karte\\.jpg" id="${id}">`));
+});
+
+test('Skripte und Schrift selbst gehostet: /js/ und /schriften/ liegen da, Lizenzen im Repo', () => {
+  assert.deepEqual(pruefeNypQuellen(MIT.html, (d) => existsSync(new URL(`./${d}`, import.meta.url))).sort(), ['js/ScrollTrigger.min.js', 'js/gsap.min.js', 'schriften/inter.woff2']);
+  assert.throws(() => pruefeNypQuellen(MIT.html, () => false), /liegt nicht da/);
+  assert.throws(() => pruefeNypQuellen('<script src="https://cdn.example.com/gsap.js"></script>', () => true), /externe Quelle/);
+  assert.throws(() => pruefeNypQuellen('<style>@font-face{src:url(//fonts.example/x.woff2)}</style>', () => true), /externe Quelle/);
+  for (const d of ['js/gsap.min.js', 'js/ScrollTrigger.min.js']) assert.match(lies(d).slice(0, 300), /3\.15\.1[\s\S]*@license[\s\S]*gsap\.com\/standard-license/, `${d}: Lizenzkopf bleibt`);
+  assert.match(lies('LIZENZEN/inter-OFL-1.1.txt'), /SIL Open Font License, Version 1\.1/);
+  assert.match(lies('LIZENZEN/gsap-standard-license.txt'), /Standard "No Charge" GSAP License/);
+  const bau = lies('bau.mjs');
+  assert.match(bau, /for \(const o of NYP_ORDNER\) cpSync/);
+});
+
+test('Cache: /js/ und /schriften/ ein Jahr, Filme und Standbilder von /nyp 30 Tage', () => {
+  const toml = lies('netlify.toml');
+  for (const pfad of ['/js/\\*', '/schriften/\\*']) assert.match(toml, new RegExp(`for = "${pfad}"\\s*\\n\\s*\\[headers\\.values\\]\\s*\\n\\s*Cache-Control = "public, max-age=31536000, immutable"`), pfad);
+  assert.match(toml, /for = "\/medien\/nyp-\*"\s*\n\s*\[headers\.values\]\s*\n\s*Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"/);
 });
 
 test('Fußlinks: /impressum und /datenschutz, beide ausgeliefert - keine absolute Adresse, kein /recht/', () => {
@@ -117,24 +151,25 @@ test('Fußlinks: /impressum und /datenschutz, beide ausgeliefert - keine absolut
   for (const p of ['impressum', 'datenschutz']) assert.match(toml, new RegExp(`from = "/${p}"\\s*\\n\\s*to = "/${p}\\.html"`));
 });
 
-test('Favicon: das kleine OPM-Zeichen, aus dem eigenen medien/ (DG 05.12.2026)', () => {
-  assert.equal((OHNE.html.match(/rel="icon"/g) || []).length, 1);
-  assert.match(OHNE.html, /<link rel="icon" type="image\/png" href="\/medien\/opm-zeichen\.png">/);
-  const png = readFileSync(new URL('./medien/opm-zeichen.png', import.meta.url));
-  assert.equal(png.subarray(1, 4).toString(), 'PNG');
-  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [160, 160], 'quadratisch, klein');
+test('Favicon: dasselbe Set wie die Startseite, das alte 160-px-Favicon ist weg (DG 05.12.2026)', () => {
+  for (const html of [OHNE.html, MIT.html]) {
+    assert.ok(html.slice(0, html.indexOf('</head>')).includes(FAVICON));
+    assert.equal((html.match(/rel="icon"/g) || []).length, 4);
+    assert.doesNotMatch(html, /rel="icon"[^>]*opm-zeichen/);
+  }
 });
 
 test('Medien: jede Datei, die /nyp anfordert, liegt in medien/', () => {
-  const gefordert = pruefeMedien(OHNE.html, (d) => existsSync(new URL(`./medien/${d}`, import.meta.url)));
-  assert.deepEqual([...gefordert].sort(), ['kopf.jpg', 'kopf.mp4', 'kopf.webm', 'opm-zeichen-gross.png', 'opm-zeichen.png']);
+  const gefordert = pruefeMedien(MIT.html, (d) => existsSync(new URL(`./medien/${d}`, import.meta.url)));
+  assert.deepEqual([...gefordert].sort(), ['nyp-bild-karte.jpg', 'nyp-film-karte.mp4', 'nyp-film-start.jpg', 'nyp-film.mp4', 'opm-zeichen-gross.png', 'opm-zeichen.png']);
 });
 
 test('Keine fremden Schriften, Bilder oder Skripte - die einzige fremde Adresse ist der Anmelde-Endpunkt', () => {
   for (const html of [OHNE.html, MIT.html]) {
     assert.doesNotMatch(html, /<(link|script|img|iframe|video|source|track)\b[^>]*(src|href|poster)="(https?:)?\/\//i);
     assert.doesNotMatch(html, /url\((["']?)(https?:)?\/\//i);
-    assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic|@import|@font-face/);
+    assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic|@import/);
+    assert.deepEqual([...html.matchAll(/@font-face\{[^}]*src:url\("([^"]+)"\)/g)].map((m) => m[1]), ['/schriften/inter.woff2'], 'die eine Schrift, selbst gehostet');
   }
   const fremd = [...MIT.html.matchAll(/https?:\/\/[^"'\s)]+/g)].map((m) => m[0]);
   assert.deepEqual([...new Set(fremd)], [NYP_ENDPUNKT]);
@@ -202,21 +237,27 @@ test('Skript lässt sich parsen (mit und ohne Formular)', () => {
 test('Datenschutz #nyp: Zweck, Einwilligung, Satz, Double-Opt-In, Cloudflare und Brevo als Auftragsverarbeiter, Widerruf, Löschung', () => {
   const t = sichtbar(DSE.match(/<!--NYP-ANFANG[\s\S]*?<!--NYP-ENDE-->/)[0].replace(/<!--[\s\S]*?-->/g, ''));
   for (const satz of [
-    'Warteliste NEW YEAR PROMISE',
+    'Warteliste New Year Promise',
     'Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).',
-    'höchstens 140 Zeichen',
-    'Der Satz ist freiwillig',
+    'dein Ziel bis zum 31. März (höchstens 140 Zeichen)',
+    'Das Ziel ist freiwillig',
+    'im Kickoff, einer Live-Veranstaltung am 1. März 2027',
+    'keine Namen und keine E-Mail-Adressen',
+    'dass niemand auf eine bestimmte Person schließen kann',
+    'Wird das Kickoff aufgezeichnet, gilt das ebenso für die Aufzeichnung.',
+    'ohne E-Mail-Adresse ausgelesen',
     'Double-Opt-In-Verfahren',
-    'Deinen Satz speichern wir bei uns höchstens 7 Tage.',
+    'Dein Ziel speichern wir bei uns höchstens 7 Tage.',
     'Brevo GmbH, Köpenicker Str. 126, 10179 Berlin',
     'Cloudflare, Inc.',
     'Auftragsverarbeitung nach Art. 28 DSGVO',
     'EU-US Data Privacy Framework',
     '(Art. 7 Abs. 3 DSGVO)',
-    'dann löschen wir auch den Kontakt bei Brevo samt deinem Satz',
+    'Mit der Abmeldung löschen wir dein Ziel, bei uns und bei Brevo',
+    'Den Kontakt bei Brevo löschen wir dabei ganz',
     'drei Jahre',
   ]) assert.ok(t.includes(satz), satz);
-  assert.doesNotMatch(t, /Sendinblue/, 'Brevo heißt seit der Umfirmierung Brevo GmbH');
+  assert.doesNotMatch(t, /Sendinblue|\bSatz\b|NEW YEAR PROMISE/, 'Brevo GmbH; v6 sagt Ziel, nicht Satz');
   assert.doesNotMatch(DSE, VERBOTEN_RECHT);
 });
 
@@ -228,4 +269,71 @@ test('Datenschutz #nyp steht genau dann in der ausgelieferten Erklärung, wenn d
   assert.match(lies('bau.mjs'), /if \(!nyp\.mitFormular\) recht = ohneNypAbschnitt\(recht\);/);
   // Die Fristen in der Erklärung sind die von hp-anmeldung (opm-nyp): Link 7 + unbestätigt 7 Tage, Satz 7 Tage.
   assert.match(DSE, /spätestens 15 Tage nach der Eingabe/);
+});
+
+// --- DG 05.12.2026, Antworten zum Bericht -----------------------------------------------------
+
+test('Fuß von /nyp: kein HIGHERPlan - gleiche Regel wie auf der Startseite (seit 19.09.2026)', () => {
+  const fuss = OHNE.html.slice(OHNE.html.indexOf('<footer>'), OHNE.html.indexOf('</footer>') + 9);
+  assert.ok(fuss.length > 50, 'Positivkontrolle: Fuß gefunden');
+  assert.doesNotMatch(fuss, /HIGHERPlan|höheren Plan|class="claim"/i);
+  assert.equal(sichtbar(fuss), 'OPM · One Project Me Impressum Datenschutz');
+});
+
+test('/nyp bis auf Weiteres noindex: Meta-Tag im Kopf und X-Robots-Tag für /nyp und /nyp/*', () => {
+  assert.match(OHNE.html.slice(0, OHNE.html.indexOf('</head>')), /<meta name="robots" content="noindex, nofollow">/);
+  const toml = lies('netlify.toml');
+  for (const pfad of ['/nyp', '/nyp/*']) {
+    assert.match(toml, new RegExp(`\\[\\[headers\\]\\]\\s*\\n\\s*for = "${pfad.replace('*', '\\*')}"\\s*\\n\\s*\\[headers\\.values\\]\\s*\\n\\s*X-Robots-Tag = "noindex, nofollow"`), pfad);
+  }
+});
+
+test('/nyp ist nirgends verlinkt: nicht auf der Startseite, nicht auf /en/, keine Sitemap', () => {
+  for (const d of ['opm.html', 'en/opm.html']) assert.doesNotMatch(lies(d), /\/nyp/, d);
+  assert.equal(existsSync(new URL('./sitemap.xml', import.meta.url)), false);
+  assert.doesNotMatch(lies('bau.mjs'), /sitemap/i);
+});
+
+// --- DG 05.12.2026, Korrekturen in #16: Texte (exakt) und Kontrast ---------------------------------
+
+test('Texte: die fünf Ersetzungen stehen wortgleich, "dein Wort" kommt auf /nyp/ nicht mehr vor', () => {
+  for (const neu of [
+    '<meta name="description" content="Du weißt längst, was zu tun ist. Dir fehlt etwas, das dich dranbleiben lässt. 31 Tage Rahmen, der hält. New Year Promise by OPM, 01.–31. März 2027.">',
+    '<p class="hl">Dir fehlt nicht das Wissen. Dir fehlt etwas, das dich dranbleiben lässt, wenn die Lust weg ist. <b>Genau das bekommst du hier: 31 Tage, die halten.</b></p>',
+    'Kein Kurs. <span style="color:var(--soft)">Ein Rahmen, der dich hält.</span>',
+    '<p>Ein Mensch aus deinem Leben weiß davon und fragt am 31. März nach. Allein gibt man leise auf, so nicht.</p>',
+    'Damit es diesmal <span class="g">hält.</span>',
+  ]) assert.ok(MIT.html.includes(neu), neu);
+  for (const html of [QUELLE, MIT.html, OHNE.html]) assert.doesNotMatch(html, /dein\s+Wort/i);
+  for (const alt of ['Dir fehlt nur, was dich hält', 'Ein Versprechen.', 'Du gibst dein Wort', 'Halt dein']) assert.ok(!MIT.html.includes(alt), alt);
+});
+
+test('Kontrast: --faint #808087 (AA für Kleinschrift auf #09090b), .g bleibt bewusst dunkler', () => {
+  const kontrast = (a, b) => {
+    const L = (h) => { const [r, g, bl] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+    const [x, y] = [L(a), L(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+  };
+  assert.match(MIT.html, /--faint:#808087;/);
+  assert.ok(kontrast('#808087', '#09090b') >= 4.5, `faint ${kontrast('#808087', '#09090b').toFixed(2)}`);
+  const g = MIT.html.match(/\.g\{color:(#[0-9a-f]{6})\}/)[1];
+  assert.ok(kontrast(g, '#09090b') < kontrast('#808087', '#09090b'), '.g dunkler als --faint');
+  assert.ok(['#5c5c62', '#6e6e75'].includes(g), `.g ${g}: nur #5c5c62 oder (falls Lighthouse meckert) #6e6e75`);
+});
+
+// DG 05.12.2026 (Rest von "Wort"): "Wort" auf /nyp/ nur noch in Wörtern wie "Antwort", nirgends als Versprechens-Formel.
+test('Kickoff-Satz neu, und "Wort" nur noch in Wörtern wie "Antwort" (sichtbar, Meta, Attribute)', () => {
+  assert.ok(MIT.html.includes('<span>Wir starten gemeinsam. Ich spreche über eure Ziele, und du legst deins fest.</span>'));
+  assert.ok(!MIT.html.includes('unser Wort'));
+  const ERLAUBT = new Set(['antwort', 'antworten', 'antwortet', 'beantworten', 'verantwortlich', 'verantwortliche', 'verantwortlicher', 'verantwortung']);
+  for (const html of [QUELLE, MIT.html, OHNE.html]) {
+    // Kommentare und Skript zählen nicht (nie sichtbar); Text, Meta-Inhalte und Attribute schon.
+    const geprueft = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ');
+    const treffer = geprueft.match(/[\p{L}]*wort[\p{L}]*/giu) || [];
+    const verboten = treffer.filter((w) => !ERLAUBT.has(w.toLowerCase()));
+    assert.deepEqual(verboten, [], `Versprechens-Formel mit "Wort": ${verboten.join(', ')}`);
+  }
+  // Positivkontrolle: dieselbe Prüfung schlägt bei der alten Formel an, und lässt "Antwort" durch.
+  const probe = '<p>Wir geben unser Wort. Deine Antwort zählt.</p>'.match(/[\p{L}]*wort[\p{L}]*/giu).filter((w) => !ERLAUBT.has(w.toLowerCase()));
+  assert.deepEqual(probe, ['Wort']);
 });
