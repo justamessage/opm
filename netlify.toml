@@ -15,6 +15,17 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# /nyp (NEW YEAR PROMISE) bis auf Weiteres nicht in Suchmaschinen (DG 05.12.2026: Konzept wird noch
+# finalisiert). Zusaetzlich zum Meta-Tag in nyp/index.html - der Kopf gilt auch fuer Medien und Umleitungen.
+[[headers]]
+  for = "/nyp"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/nyp/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 # Rechtsseiten unter /impressum und /datenschutz (Dateien aus recht/, siehe bau.mjs).
 [[redirects]]
   from = "/impressum"

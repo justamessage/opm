@@ -213,7 +213,8 @@ test('Datenschutz #nyp: Zweck, Einwilligung, Satz, Double-Opt-In, Cloudflare und
     'Auftragsverarbeitung nach Art. 28 DSGVO',
     'EU-US Data Privacy Framework',
     '(Art. 7 Abs. 3 DSGVO)',
-    'dann löschen wir auch den Kontakt bei Brevo samt deinem Satz',
+    'Mit der Abmeldung löschen wir deinen Satz, bei uns und bei Brevo',
+    'Den Kontakt bei Brevo löschen wir dabei ganz',
     'drei Jahre',
   ]) assert.ok(t.includes(satz), satz);
   assert.doesNotMatch(t, /Sendinblue/, 'Brevo heißt seit der Umfirmierung Brevo GmbH');
@@ -228,4 +229,27 @@ test('Datenschutz #nyp steht genau dann in der ausgelieferten Erklärung, wenn d
   assert.match(lies('bau.mjs'), /if \(!nyp\.mitFormular\) recht = ohneNypAbschnitt\(recht\);/);
   // Die Fristen in der Erklärung sind die von hp-anmeldung (opm-nyp): Link 7 + unbestätigt 7 Tage, Satz 7 Tage.
   assert.match(DSE, /spätestens 15 Tage nach der Eingabe/);
+});
+
+// --- DG 05.12.2026, Antworten zum Bericht -----------------------------------------------------
+
+test('Fuß von /nyp: kein HIGHERPlan - gleiche Regel wie auf der Startseite (seit 19.09.2026)', () => {
+  const fuss = OHNE.html.slice(OHNE.html.indexOf('<footer>'), OHNE.html.indexOf('</footer>') + 9);
+  assert.ok(fuss.length > 50, 'Positivkontrolle: Fuß gefunden');
+  assert.doesNotMatch(fuss, /HIGHERPlan|höheren Plan|class="claim"/i);
+  assert.equal(sichtbar(fuss).replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '), 'OPM . One Project Me Impressum · Datenschutz');
+});
+
+test('/nyp bis auf Weiteres noindex: Meta-Tag im Kopf und X-Robots-Tag für /nyp und /nyp/*', () => {
+  assert.match(OHNE.html.slice(0, OHNE.html.indexOf('</head>')), /<meta name="robots" content="noindex, nofollow">/);
+  const toml = lies('netlify.toml');
+  for (const pfad of ['/nyp', '/nyp/*']) {
+    assert.match(toml, new RegExp(`\\[\\[headers\\]\\]\\s*\\n\\s*for = "${pfad.replace('*', '\\*')}"\\s*\\n\\s*\\[headers\\.values\\]\\s*\\n\\s*X-Robots-Tag = "noindex, nofollow"`), pfad);
+  }
+});
+
+test('/nyp ist nirgends verlinkt: nicht auf der Startseite, nicht auf /en/, keine Sitemap', () => {
+  for (const d of ['opm.html', 'en/opm.html']) assert.doesNotMatch(lies(d), /\/nyp/, d);
+  assert.equal(existsSync(new URL('./sitemap.xml', import.meta.url)), false);
+  assert.doesNotMatch(lies('bau.mjs'), /sitemap/i);
 });
