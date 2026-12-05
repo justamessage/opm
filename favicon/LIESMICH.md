@@ -1,15 +1,19 @@
-# Favicon-Set OPM (DG 05.12.2026)
+# Favicon-Set OPM (DG 05.12.2026, zweite Fassung)
 
 Ausgeliefert unter `/` (bau.mjs, `FAVICON_DATEIEN`) und auf allen Seiten eingebunden (`FAVICON`).
 
-- **16/32 px:** vereinfacht – dunkler Kreis `#09090b`, Ring `#9d4eff`, „ME“ in Inter 700 als Pfad, `#f2f1ee`.
-  `favicon.svg` (Vektor) und `favicon-32x32.png` daraus; `favicon-16x16.png` ist auf das Pixelraster
-  gesetzt (bei 5 px Versalhöhe ist Inter keine lesbare Schrift mehr).
-- **ab 48 px:** das echte Zeichen aus `medien/opm-zeichen-gross.png`, rund, auf `#09090b`
-  (`favicon.ico` 48er-Eintrag, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`).
-- **maskable:** Zeichen auf 80 % (10 % Rand je Seite = sichere Zone).
+Grundregel (DG): **nur der Kreis, alles außerhalb 100 % transparent.**
 
-Neu erzeugen (Python mit `pillow fonttools brotli`, Node mit `playwright`):
+- **favicon.svg, favicon-32x32.png, ICO-Ebenen 32 und 48, icon-192.png, icon-512.png:** das echte Zeichen aus
+  `medien/opm-zeichen-gross.png`, rund freigestellt am äußeren Ring, kantengeglättet, außen transparent;
+  leicht nachgeschärft und minimal aufgehellt. Das SVG trägt das Zeichen als eingebettetes PNG (64 px) mit
+  kreisförmigem clipPath.
+- **favicon-16x16.png und ICO-Ebene 16:** vereinfacht – dunkler Kreis `#09090b`, Ring `#9d4eff`, „ME“ `#f2f1ee`
+  auf das Pixelraster gesetzt; außen transparent.
+- **apple-touch-icon.png (180) und icon-maskable-512.png:** voller Hintergrund `#09090b` (verlangt das System),
+  Zeichen rund in der Mitte – 80 % bei apple-touch, 76 % bei maskable (innerhalb der Sicherheitszone von 80 %).
+
+Neu erzeugen (Python mit `pillow`):
 
     python3 werkzeug/favicon-erzeugen.py . favicon
     node werkzeug/favicon-klein.mjs favicon

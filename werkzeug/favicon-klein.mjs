@@ -1,21 +1,11 @@
-// 16/32 px aus favicon.svg rendern (Chromium, transparent) und favicon.ico (16/32 aus SVG, 48 echtes Zeichen) bauen.
+// favicon.ico bauen: 16 vereinfacht (favicon-16x16.png), 32 und 48 das echte Zeichen (favicon-32x32.png, favicon-48.png).
 // Aufruf: node klein.mjs <ordner>
-import { chromium } from 'playwright';
 import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 
 const ordner = process.argv[2];
-const svg = readFileSync(`${ordner}/favicon.svg`, 'utf8');
-const b = await chromium.launch();
-const p = await (await b.newContext({ deviceScaleFactor: 1 })).newPage();
 const png = {};
 png[16] = readFileSync(`${ordner}/favicon-16x16.png`);
-for (const g of [32]) {
-  await p.setContent(`<html><body style="margin:0;background:transparent"><img id="i" width="${g}" height="${g}" src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}"></body></html>`);
-  await p.waitForFunction(() => document.getElementById('i').complete);
-  png[g] = await p.locator('#i').screenshot({ omitBackground: true });
-  writeFileSync(`${ordner}/favicon-${g}x${g}.png`, png[g]);
-}
-await b.close();
+png[32] = readFileSync(`${ordner}/favicon-32x32.png`);
 png[48] = readFileSync(`${ordner}/favicon-48.png`);
 unlinkSync(`${ordner}/favicon-48.png`);
 

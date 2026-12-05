@@ -132,9 +132,9 @@ export function ohneKasten(html, bald = SPRACHEN.de.bald) {
 
 /**
  * Favicon-Set (DG 05.12.2026): fuer die ganze Domain - Startseite, /en/, /nyp/ und Rechtsseiten.
- * 16/32 px vereinfacht (Kreis, Ring #9d4eff, "ME" Inter 700; 16 px auf das Pixelraster gesetzt),
- * ab 48 px das echte OPM-Zeichen. Dateien in favicon/, ausgeliefert unter /. Erzeugt aus
- * medien/opm-zeichen-gross.png und schriften/inter.woff2 (Erzeugung: favicon/LIESMICH.md).
+ * Nur der Kreis, aussen transparent: 16 px vereinfacht (Ring #9d4eff + "ME"), ab 32 px und im SVG das echte
+ * OPM-Zeichen; apple-touch und maskable mit vollem #09090b. Dateien in favicon/, ausgeliefert unter /
+ * (Erzeugung: favicon/LIESMICH.md).
  */
 export const FAVICON_ORDNER = 'favicon';
 export const FAVICON_DATEIEN = ['favicon.ico', 'favicon.svg', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest'];
