@@ -15,17 +15,6 @@
 [build.environment]
   NODE_VERSION = "20"
 
-# /nyp (NEW YEAR PROMISE) bis auf Weiteres nicht in Suchmaschinen (DG 05.12.2026: Konzept wird noch
-# finalisiert). Zusaetzlich zum Meta-Tag in nyp/index.html - der Kopf gilt auch fuer Medien und Umleitungen.
-[[headers]]
-  for = "/nyp"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-[[headers]]
-  for = "/nyp/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-
 # /nyp v6 (DG 05.12.2026): selbst gehostete Skripte und Schrift lange im Cache. Die Dateinamen tragen
 # keine Version - wer GSAP oder die Schrift tauscht, gibt der neuen Datei einen neuen Namen.
 [[headers]]
