@@ -163,6 +163,8 @@ section.s{padding:130px 0}
 .play{width:78px;height:78px;border-radius:50%;background:var(--haus);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(157,78,255,.18),0 0 50px rgba(157,78,255,.5);flex-shrink:0}
 .play:before{content:"";border-left:20px solid #0b0f16;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:6px}
 .slotnote{font-size:12px;color:var(--ink-faint);margin-top:12px}
+/* Play-Knopf nur, wenn ein Film hinterlegt ist (data-video am .filmslot) */
+.filmslot:not([data-video]) .play{display:none}
 
 /* months */
 .months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
@@ -276,6 +278,15 @@ dialog input,dialog textarea{width:100%;background:var(--ground);border:1px soli
 dialog .btn{width:100%;margin-top:22px}
 dialog .x{float:right;background:none;border:0;color:var(--ink-faint);font-size:26px;cursor:pointer;line-height:1}
 .demo{font-size:12px;color:var(--ink-faint);margin-top:12px}
+.demo a{text-decoration:underline;text-underline-offset:3px}
+.demo a:hover{color:var(--ink)}
+.einw{display:flex;gap:12px;align-items:flex-start;margin-top:20px}
+dialog .einw input{width:18px;height:18px;flex:0 0 18px;margin:3px 0 0;padding:0;accent-color:var(--haus)}
+dialog .einw label{margin:0;font-size:13px;font-weight:400;line-height:1.5;color:var(--ink-soft)}
+.honig{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#stand.fehler{color:#ff9e9e}
+.geschafft{font-size:18px;font-weight:600;color:var(--ink);margin:22px 0 0}
+.bald{font-size:18px;font-weight:600;color:var(--haus);margin:22px 0 0}
 .preview{position:fixed;right:16px;bottom:16px;z-index:20;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;background:var(--ground-2);border:1px solid var(--line);color:var(--ink-faint);padding:9px 12px}
 
 @media (max-width:980px){
@@ -471,7 +482,6 @@ dialog .x{float:right;background:none;border:0;color:var(--ink-faint);font-size:
         <span class="play" aria-hidden="true"></span>
       </div>
     </div>
-    <p class="slotnote">Hier kommt der Kampagnenfilm aus Gemini (Vorschau-Platzhalter).</p>
   </div>
 </section>
 
@@ -638,7 +648,7 @@ dialog .x{float:right;background:none;border:0;color:var(--ink-faint);font-size:
 <footer>
   <div class="wrap">
     <div class="brand"><img src="/medien/opm-zeichen.png" alt="" style="width:28px;height:28px"><span><b style="color:var(--ink);font-size:16px">OPM<span class="v">.</span></b> &nbsp;One Project Me · HIGHERPlan GmbH</span></div>
-    <div><a href="https://oneproject.me/recht/impressum">Impressum</a> &nbsp;·&nbsp; <a href="https://oneproject.me/recht/datenschutz">Datenschutz</a></div>
+    <div><a href="/impressum">Impressum</a> &nbsp;·&nbsp; <a href="/datenschutz">Datenschutz</a></div>
   </div>
 </footer>
 
@@ -647,14 +657,20 @@ dialog .x{float:right;background:none;border:0;color:var(--ink-faint);font-size:
   <div class="eyebrow v">New Year Promise · Season 01</div>
   <h3>Auf die Warteliste.</h3>
   <p>Du erfährst als Erstes, wenn die Anmeldung öffnet. Wenn du willst, schreib deinen Satz schon jetzt auf.</p>
-  <form id="f">
+  <form id="f" method="post" action="__NYP_ENDPUNKT__" data-version="2026-12-05.1">
     <label for="mail">E-Mail</label>
-    <input id="mail" type="email" required placeholder="du@beispiel.de">
+    <input id="mail" name="email" type="email" required autocomplete="email" placeholder="du@beispiel.de">
     <label for="goal">Mein Satz (optional) · Ich verspreche dir, dass ich bis zum 31. März …</label>
-    <textarea id="goal" rows="3" maxlength="140"></textarea>
+    <textarea id="goal" name="satz" rows="3" maxlength="140"></textarea>
+    <div class="einw">
+      <input type="checkbox" id="ok" name="einwilligung" required>
+      <label for="ok" id="ok-text">Ja, trag mich auf die Warteliste für NEW YEAR PROMISE by OPM. Ich bekomme eine Mail, sobald die Anmeldung öffnet, und die Informationen zur Teilnahme. Schreibe ich meinen Satz dazu, wird er mit meiner Adresse gespeichert. Abmeldung jederzeit über den Link in jeder Mail.</label>
+    </div>
+    <p class="demo">Verantwortlich ist die HIGHERPlan GmbH. Was mit deinen Angaben passiert, steht in der <a href="/datenschutz#nyp">Datenschutzerklärung</a>.</p>
+    <div class="honig" aria-hidden="true"><label>Bitte leer lassen<input type="text" name="hp_bitte_leer" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn" type="submit">Eintragen <span>→</span></button>
     <p class="demo" style="margin-top:14px">Du bekommst eine Mail zur Bestätigung. Austragen geht jederzeit.</p>
-    <p class="demo" id="demo">Vorschau: Es werden keine Daten gesendet und keine Zahlung ausgelöst.</p>
+    <p class="demo" id="stand" role="status" aria-live="polite"></p>
   </form>
 </dialog>
 
@@ -669,9 +685,34 @@ dialog .x{float:right;background:none;border:0;color:var(--ink-faint);font-size:
   t.addEventListener('input',function(){var v=t.value.trim().replace(/^…\s*/,'');document.getElementById('sayPart').textContent=v||def;});
 
   var m=document.getElementById('modal');
-  document.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){var v=t.value.trim();if(v)document.getElementById('goal').value=v;m.showModal();});});
+  document.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){var v=t.value.trim(),g=document.getElementById('goal');if(v&&g)g.value=v;m.showModal();});});
   m.querySelector('.x').addEventListener('click',function(){m.close();});
-  document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();document.getElementById('demo').textContent='Steht. In der Live-Version kommt jetzt die Bestätigungsmail.';});
+
+  // Warteliste: hp-anmeldung, Mandant opm-nyp (Double-Opt-In). Erfolg nur, wenn der Worker ok meldet.
+  var f=document.getElementById('f');
+  if(f){
+    var stand=document.getElementById('stand'),seit=Date.now();
+    var fehler=function(text,knopf){stand.className='demo fehler';stand.textContent=text;knopf.disabled=false;};
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(!f.reportValidity())return;
+      var knopf=f.querySelector('button[type=submit]'),el=f.elements;
+      knopf.disabled=true;stand.className='demo';stand.textContent='Moment …';
+      var koerper={
+        shop:'opm-nyp',ort:'seite',
+        email:el.email.value.trim(),satz:el.satz.value,
+        hp_bitte_leer:el.hp_bitte_leer.value,hp_ts:String(seit),
+        einwilligung_warteliste:el.einwilligung.checked,
+        einwilligung_warteliste_version:f.getAttribute('data-version'),
+        einwilligung_warteliste_text:document.getElementById('ok-text').textContent.replace(/\s+/g,' ').trim()
+      };
+      fetch(f.getAttribute('action'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(koerper)})
+        .then(function(r){return r.json().catch(function(){return {};}).then(function(d){
+          if(r.ok&&d.ok){var p=document.createElement('p');p.className='geschafft';p.textContent=d.satz||'Fast geschafft: Wir haben dir eine E-Mail geschickt. Bestätige den Link darin, dann stehst du auf der Liste.';f.replaceWith(p);return;}
+          fehler(d.satz||(d.felder&&Object.keys(d.felder).map(function(k){return d.felder[k];})[0])||'Das hat gerade nicht geklappt. Versuch es später noch einmal.',knopf);
+        });},function(){fehler('Die Verbindung hat nicht geklappt. Versuch es bitte noch einmal.',knopf);});
+    });
+  }
 
   var g=document.getElementById('dgrid');if(g){for(var i=1;i<=31;i++){var c=document.createElement('span');c.textContent=i<12?(i===7?'4':'✓'):String(i);c.className=i<12?(i===7?'ex':'ok'):(i===12?'td':'');g.appendChild(c);}}
   var els=document.querySelectorAll('.rv');
