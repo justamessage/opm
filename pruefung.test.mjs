@@ -57,6 +57,7 @@ test('Favicon-Dateien: Groessen stimmen, ICO mit 16/32/48, Manifest mit Name und
   assert.equal(m.background_color, '#09090b');
   assert.deepEqual(m.icons.map((i) => [i.src, i.sizes, i.purpose || 'any']), [['/icon-192.png', '192x192', 'any'], ['/icon-512.png', '512x512', 'any'], ['/icon-maskable-512.png', '512x512', 'maskable']]);
   assert.match(lies_bau(), /for \(const d of FAVICON_DATEIEN\) cpSync/);
+  assert.match(readFileSync(new URL('./netlify.toml', import.meta.url), 'utf8'), /for = "\/site\.webmanifest"\s*\n\s*\[headers\.values\]\s*\n\s*Content-Type = "application\/manifest\+json; charset=utf-8"/);
 });
 
 

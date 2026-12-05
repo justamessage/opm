@@ -43,6 +43,12 @@
   [headers.values]
     Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
 
+# Web-App-Manifest des Favicon-Sets (DG 05.12.2026): Netlify kennt die Endung nicht und schickt sonst octet-stream.
+[[headers]]
+  for = "/site.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+
 # Rechtsseiten unter /impressum und /datenschutz (Dateien aus recht/, siehe bau.mjs).
 [[redirects]]
   from = "/impressum"
