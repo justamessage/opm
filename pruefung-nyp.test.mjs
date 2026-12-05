@@ -256,6 +256,11 @@ test('Datenschutz #nyp: Zweck, Einwilligung, Satz, Double-Opt-In, Cloudflare und
     'Mit der Abmeldung löschen wir dein Ziel, bei uns und bei Brevo',
     'Den Kontakt bei Brevo löschen wir dabei ganz',
     'drei Jahre',
+    // DG 05.12.2026 abends (Entscheidung A, Weg 3): Brevo zaehlt beim Versand, nicht abschaltbar - ehrlich sagen.
+    'Brevo erfasst beim Versand technisch, ob eine Mail geöffnet und ob ein Link darin angeklickt wurde.',
+    'Links führen zuerst über eine Adresse von Brevo, die sofort zur eigentlichen Zielseite weiterleitet.',
+    'Öffnungen und Klicks werden keiner Person und keiner E-Mail-Adresse zugeordnet, und wir werten sie nicht personenbezogen aus.',
+    'unser berechtigtes Interesse ist, die Zustellung unserer Mails zu sichern und Missbrauch zu erkennen und abzuwehren',
   ]) assert.ok(t.includes(satz), satz);
   assert.doesNotMatch(t, /Sendinblue|\bSatz\b|NEW YEAR PROMISE/, 'Brevo GmbH; v6 sagt Ziel, nicht Satz');
   assert.doesNotMatch(DSE, VERBOTEN_RECHT);
