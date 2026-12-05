@@ -320,3 +320,20 @@ test('Kontrast: --faint #808087 (AA für Kleinschrift auf #09090b), .g bleibt be
   assert.ok(kontrast(g, '#09090b') < kontrast('#808087', '#09090b'), '.g dunkler als --faint');
   assert.ok(['#5c5c62', '#6e6e75'].includes(g), `.g ${g}: nur #5c5c62 oder (falls Lighthouse meckert) #6e6e75`);
 });
+
+// DG 05.12.2026 (Rest von "Wort"): "Wort" auf /nyp/ nur noch in Wörtern wie "Antwort", nirgends als Versprechens-Formel.
+test('Kickoff-Satz neu, und "Wort" nur noch in Wörtern wie "Antwort" (sichtbar, Meta, Attribute)', () => {
+  assert.ok(MIT.html.includes('<span>Wir starten gemeinsam. Ich spreche über eure Ziele, und du legst deins fest.</span>'));
+  assert.ok(!MIT.html.includes('unser Wort'));
+  const ERLAUBT = new Set(['antwort', 'antworten', 'antwortet', 'beantworten', 'verantwortlich', 'verantwortliche', 'verantwortlicher', 'verantwortung']);
+  for (const html of [QUELLE, MIT.html, OHNE.html]) {
+    // Kommentare und Skript zählen nicht (nie sichtbar); Text, Meta-Inhalte und Attribute schon.
+    const geprueft = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ');
+    const treffer = geprueft.match(/[\p{L}]*wort[\p{L}]*/giu) || [];
+    const verboten = treffer.filter((w) => !ERLAUBT.has(w.toLowerCase()));
+    assert.deepEqual(verboten, [], `Versprechens-Formel mit "Wort": ${verboten.join(', ')}`);
+  }
+  // Positivkontrolle: dieselbe Prüfung schlägt bei der alten Formel an, und lässt "Antwort" durch.
+  const probe = '<p>Wir geben unser Wort. Deine Antwort zählt.</p>'.match(/[\p{L}]*wort[\p{L}]*/giu).filter((w) => !ERLAUBT.has(w.toLowerCase()));
+  assert.deepEqual(probe, ['Wort']);
+});
